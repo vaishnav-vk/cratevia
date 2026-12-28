@@ -1,0 +1,87 @@
+
+.footer {
+  background: #080808;
+  color: white;
+  padding: 70px 7% 25px;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 50px;
+  padding-bottom: 70px;
+}
+
+.footer-main h1 {
+  font-size: clamp(40px, 6vw, 75px);
+  font-weight: 900;
+  letter-spacing: -4px;
+}
+
+.footer-main h1 span {
+  font-size: 15px;
+  vertical-align: top;
+}
+
+.footer-main p {
+  color: #999;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 12px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer-links span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #777;
+  margin-bottom: 10px;
+}
+
+.footer-links a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 13px;
+  transition: .3s;
+}
+
+.footer-links a:hover {
+  color: white;
+  transform: translateX(5px);
+}
+
+.footer-bottom {
+  border-top: 1px solid #333;
+  padding-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.footer-bottom a {
+  color: white;
+  text-decoration: none;
+}
+
+@media(max-width:700px) {
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-main > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+  }
+}

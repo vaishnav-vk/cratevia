@@ -1,0 +1,43 @@
+
+<section class="portfolio-page">
+  <div class="portfolio-heading">
+    <span>04 / SELECTED WORK</span>
+    <span>OUR CREATIVE UNIVERSE ↗</span>
+  </div>
+
+  <h1>LESS ORDINARY.<br><span>MORE ORIGINAL.</span></h1>
+
+  <p class="portfolio-intro">
+    A collection of ideas, experiments and creative
+    projects built to make an impression.
+  </p>
+
+  <div class="filters">
+    @for (category of categories; track category) {
+      <button
+        [class.active]="selectedCategory === category"
+        (click)="selectCategory(category)">
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  <div class="project-grid">
+    @for (project of filteredProjects; track project.name) {
+      <article class="project-card">
+        <div class="project-image">
+          <img [src]="project.image" [alt]="project.name">
+          <span class="project-arrow">↗</span>
+        </div>
+
+        <div class="project-info">
+          <div>
+            <h2>{{ project.name }}</h2>
+            <p>{{ project.type }}</p>
+          </div>
+          <span>{{ project.category }}</span>
+        </div>
+      </article>
+    }
+  </div>
+</section>

@@ -1,0 +1,34 @@
+
+<header class="navbar">
+  <a routerLink="/" class="brand">
+    CRATEVIA<span>®</span>
+    <small>PACKAGING & DIGITAL EXPERIENCES</small>
+  </a>
+
+  <nav class="nav-links" [class.active]="menuOpen">
+    <a routerLink="/" routerLinkActive="active"
+       [routerLinkActiveOptions]="{exact:true}"
+       (click)="closeMenu()">Home</a>
+
+    <a routerLink="/about" routerLinkActive="active"
+       (click)="closeMenu()">About</a>
+
+    <a routerLink="/services" routerLinkActive="active"
+       (click)="closeMenu()">Services</a>
+
+    <a routerLink="/our-work" routerLinkActive="active"
+       (click)="closeMenu()">Our Work</a>
+
+    <a routerLink="/contact" routerLinkActive="active"
+       (click)="closeMenu()">Contact</a>
+  </nav>
+
+  <a routerLink="/request-a-quote" class="quote-btn">
+    START A PROJECT <span>↗</span>
+  </a>
+
+  <button class="menu-btn" (click)="toggleMenu()"
+          aria-label="Toggle navigation">
+    {{ menuOpen ? 'CLOSE ×' : 'MENU +' }}
+  </button>
+</header>

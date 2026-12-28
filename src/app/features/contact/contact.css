@@ -1,0 +1,102 @@
+
+.contact-page {
+  background: #080808;
+  color: white;
+  padding: 90px 8%;
+}
+
+.contact-top {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #999;
+}
+
+.contact-page h1 {
+  font-size: clamp(45px, 8vw, 100px);
+  line-height: .95;
+  letter-spacing: -5px;
+  margin: 65px 0;
+}
+
+.contact-page h1 span {
+  color: #777;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+}
+
+.contact-layout > div > p {
+  color: #aaa;
+  max-width: 400px;
+  line-height: 1.8;
+}
+
+.contact-detail {
+  margin-top: 55px;
+}
+
+.contact-detail span {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.contact-detail a,
+.contact-detail p {
+  display: block;
+  color: white;
+  text-decoration: none;
+  margin-top: 12px;
+}
+
+.contact-layout form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-layout label {
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.contact-layout input,
+.contact-layout select,
+.contact-layout textarea {
+  width: 100%;
+  padding: 15px;
+  background: #171717;
+  color: white;
+  border: 1px solid #444;
+  outline: none;
+  font: inherit;
+}
+
+.contact-layout button {
+  margin-top: 15px;
+  padding: 17px;
+  background: white;
+  color: black;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.success {
+  color: #ccc;
+  font-size: 13px;
+}
+
+@media(max-width:700px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 45px;
+  }
+
+  .contact-page h1 {
+    letter-spacing: -3px;
+  }
+}

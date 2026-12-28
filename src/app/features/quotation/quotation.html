@@ -1,0 +1,32 @@
+
+<section class="quote-page">
+  <span>07 / START SOMETHING NEW</span>
+
+  <h1>HAVE A<br><span>PROJECT?</span></h1>
+
+  <p>
+    Tell us what you're imagining. We'll help you turn
+    that idea into something remarkable.
+  </p>
+
+  <form (submit)="submitQuote($event)">
+    <input type="text" placeholder="Your name" required>
+    <input type="email" placeholder="Your email" required>
+
+    <select required>
+      <option value="">Choose your project</option>
+      <option>Packaging Design</option>
+      <option>Brand Identity</option>
+      <option>Website Development</option>
+      <option>Custom Packaging</option>
+    </select>
+
+    <textarea rows="5" placeholder="Describe your project..." required></textarea>
+
+    <button type="submit">SUBMIT PROJECT ↗</button>
+  </form>
+
+  @if (submitted) {
+    <p class="success">Your details have been validated successfully.</p>
+  }
+</section>
