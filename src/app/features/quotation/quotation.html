@@ -9,24 +9,60 @@
     that idea into something remarkable.
   </p>
 
-  <form (submit)="submitQuote($event)">
-    <input type="text" placeholder="Your name" required>
-    <input type="email" placeholder="Your email" required>
+  <form (ngSubmit)="submitQuote()" #quoteForm="ngForm">
 
-    <select required>
+    <input
+      type="text"
+      name="name"
+      placeholder="Your name"
+      [(ngModel)]="name"
+      required
+    >
+
+    <input
+      type="email"
+      name="email"
+      placeholder="Your email"
+      [(ngModel)]="email"
+      required
+    >
+
+    <select
+      name="service"
+      [(ngModel)]="service"
+      required
+    >
       <option value="">Choose your project</option>
-      <option>Packaging Design</option>
-      <option>Brand Identity</option>
-      <option>Website Development</option>
-      <option>Custom Packaging</option>
+      <option value="Packaging Design">Packaging Design</option>
+      <option value="Brand Identity">Brand Identity</option>
+      <option value="Website Development">Website Development</option>
+      <option value="Custom Packaging">Custom Packaging</option>
     </select>
 
-    <textarea rows="5" placeholder="Describe your project..." required></textarea>
+    <textarea
+      name="message"
+      rows="5"
+      placeholder="Describe your project..."
+      [(ngModel)]="message"
+      required
+    ></textarea>
 
-    <button type="submit">SUBMIT PROJECT ↗</button>
+    <button type="submit" [disabled]="quoteForm.invalid || submitting">
+      {{ submitting ? 'SUBMITTING...' : 'SUBMIT PROJECT ↗' }}
+    </button>
+
   </form>
 
   @if (submitted) {
-    <p class="success">Your details have been validated successfully.</p>
+    <p class="success">
+      Your enquiry has been submitted successfully!
+    </p>
   }
+
+  @if (errorMessage) {
+    <p class="error">
+      {{ errorMessage }}
+    </p>
+  }
+
 </section>
