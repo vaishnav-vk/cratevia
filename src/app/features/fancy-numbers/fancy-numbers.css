@@ -1,4 +1,6 @@
 .page-hero{padding:60px 0 28px;background:var(--bg-elevated);border-bottom:1px solid var(--border)}
+.back-story-link{display:inline-flex;margin-bottom:10px;margin-right:16px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.back-story-link:hover{text-decoration:underline}
 .hero-top-row{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
 .page-title{margin-top:10px;font-size:clamp(2.3rem,4.8vw,3.9rem)}
 .page-intro{margin-top:10px;max-width:620px;color:var(--text-secondary)}

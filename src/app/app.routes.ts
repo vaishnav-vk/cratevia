@@ -20,6 +20,11 @@ export const routes: Routes = [
   {
     path: 'fancy-numbers',
     loadComponent: () =>
+      import('./features/fancy-numbers/fancy-numbers-story').then(m => m.FancyNumbersStoryPage),
+  },
+  {
+    path: 'fancy-numbers/catalog',
+    loadComponent: () =>
       import('./features/fancy-numbers/fancy-numbers').then(m => m.FancyNumbersPage),
   },
   {

@@ -1,0 +1,202 @@
+<!-- STORY HERO -->
+<section class="story-hero">
+  <div class="container-shell story-hero-grid">
+    <div class="hero-copy" appScrollReveal="up">
+      <span class="eyebrow">CRATEVIA NUMBERS · SIGNATURE IDENTITY</span>
+      <h1 class="display-heading story-title">
+        Your number is your <em>first handshake.</em>
+      </h1>
+      <p class="story-lead">
+        Whether it's printed on your kraft shopping bags, displayed on a billboard in Kozhikode,
+        or saved in a friend's phone — the right mobile number builds instant trust before you even say hello.
+      </p>
+
+      <div class="hero-btns">
+        <a routerLink="/fancy-numbers/catalog" class="btn-primary-brand">
+          Explore {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' ' : '' }}Live Numbers ↗
+        </a>
+        <a
+          [href]="site.whatsappUrl('Hi Cratevia! I am looking for a fancy mobile number for my brand or personal use.')"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-outline-brand"
+        >
+          Ask on WhatsApp
+        </a>
+      </div>
+
+      <div class="live-status-pill">
+        <span class="pulse-live" aria-hidden="true"></span>
+        <span>
+          {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' verified numbers synced live with exact INR pricing' : 'Live inventory updated continuously with exact INR pricing' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-art" appScrollReveal="scale" [revealDelay]="110">
+      <img src="assets/illustrations/story-digital.png" alt="Cratevia VIP mobile numbers and digital identity illustration" />
+      <div class="sample-float surface-card">
+        <span class="badge-soft">MIRROR · VIP</span>
+        <strong class="display-heading">98950 77777</strong>
+        <small>Memorable on every call &amp; card</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THREE CURATED SUIT PILLARS -->
+<section class="section-pad pillars-section">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">01 / BUILT FOR EVERY PURPOSE</span>
+        <h2 class="display-heading section-title">Choose the suit that fits your story.</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-subtitle">
+          Every pattern carries a different presence — from bold showroom hotlines to quiet personal elegance.
+        </p>
+      </div>
+    </div>
+
+    <div class="suit-grid">
+      <article class="suit-card surface-card" appSpotlightCard appScrollReveal="up">
+        <span class="suit-num">01</span>
+        <span class="badge-soft">BUSINESS &amp; BRAND</span>
+        <h3 class="display-heading">Unforgettable business hotlines.</h3>
+        <p>
+          Put a clean repeating or zero-ending number on your paper bags, cloth totes, delivery boxes,
+          website header, and NFC cards. Customers recall it after hearing it once.
+        </p>
+        <ul class="suit-list">
+          <li>Showrooms, cafes, boutiques &amp; clinics</li>
+          <li>Instant brand authority &amp; higher callback trust</li>
+          <li>Easy for delivery &amp; WhatsApp ordering</li>
+        </ul>
+        <a routerLink="/fancy-numbers/catalog" class="service-cta">Browse Business Numbers <span>↗</span></a>
+      </article>
+
+      <article class="suit-card surface-card featured-suit" appSpotlightCard appScrollReveal="up" [revealDelay]="90">
+        <span class="suit-num">02</span>
+        <span class="badge-soft">PREMIUM NUMBER SUITS</span>
+        <h3 class="display-heading">Rare patterns curated by harmony.</h3>
+        <p>
+          Symmetrical Mirror &amp; Semi-Mirror blocks, Quad &amp; Penta repeats, sequential runs,
+          and iconic 786 finishes — graded transparently by rarity and exact selling price.
+        </p>
+        <ul class="suit-list">
+          <li>Mirror (ABCCBA) &amp; Semi-Mirror (ABCABC)</li>
+          <li>Quad / Penta repeats &amp; Triple endings</li>
+          <li>Ending 000, ABAB, Pairs &amp; Sequential runs</li>
+        </ul>
+        <a routerLink="/fancy-numbers/catalog" class="service-cta">Explore Premium Suits <span>↗</span></a>
+      </article>
+
+      <article class="suit-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="180">
+        <span class="suit-num">03</span>
+        <span class="badge-soft">PERSONAL USE</span>
+        <h3 class="display-heading">A signature number that stays yours.</h3>
+        <p>
+          Choose digits that mean something personal — lucky root sums (1–9), clean digits free
+          from 4 or 8, birth years, anniversaries, or effortless everyday symmetry.
+        </p>
+        <ul class="suit-list">
+          <li>Digit Sum filtering (Root 1–9)</li>
+          <li>Lucky clean filter (No 4 / No 8)</li>
+          <li>Match birthdays, initials or lucky pairs</li>
+        </ul>
+        <a routerLink="/fancy-numbers/catalog" class="service-cta">Find Your Personal Number <span>↗</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE PREVIEW STRIP -->
+@if (site.featuredLiveNumbers().length > 0) {
+  <section class="section-pad preview-section">
+    <div class="container-shell">
+      <div class="section-header" appScrollReveal="up">
+        <div>
+          <span class="eyebrow">02 / LIVE HIGHLIGHTS</span>
+          <h2 class="display-heading section-title">Top picks available right now.</h2>
+        </div>
+        <div class="section-header-right">
+          <p class="section-subtitle">
+            Handpicked from our live catalog of {{ site.liveNumbersCount() }} numbers with exact pricing.
+          </p>
+          <a routerLink="/fancy-numbers/catalog" class="text-link">Open full filter catalog ↗</a>
+        </div>
+      </div>
+
+      <div class="preview-grid">
+        @for (item of site.featuredLiveNumbers().slice(0, 3); track item.mobile_number; let i = $index) {
+          <article class="preview-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="i * 90">
+            <div class="pc-top">
+              <div class="pc-tags">
+                @for (tag of item.tags.slice(0, 2); track tag) {
+                  <span class="badge-soft">{{ tag }}</span>
+                }
+              </div>
+              <span class="sum-chip">Sum {{ item.digit_sum }}</span>
+            </div>
+            <div class="pc-num display-heading">{{ item.number_display }}</div>
+            <div class="pc-foot">
+              <span class="pc-price">{{ item.price_label }}</span>
+              <a [href]="reserveUrl(item.number_display, item.price_label)" target="_blank" rel="noopener noreferrer" class="service-cta">
+                Reserve on WA <span>↗</span>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+
+      <div class="center-cta" appScrollReveal="up">
+        <a routerLink="/fancy-numbers/catalog" class="btn-primary-brand big-btn">
+          View All {{ site.liveNumbersCount() }} Fancy Numbers ↗
+        </a>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- HOW IT WORKS -->
+<section class="section-pad steps-section">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">03 / SIMPLE TRANSFER</span>
+        <h2 class="display-heading section-title">From selection to your SIM.</h2>
+      </div>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up">
+        <span class="suit-num">01</span>
+        <h3 class="display-heading">Filter &amp; Pick</h3>
+        <p>Search by pattern, digit sum, budget, prefix, suffix, or lucky exclusions inside our live catalog.</p>
+      </div>
+      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="90">
+        <span class="suit-num">02</span>
+        <h3 class="display-heading">Confirm on WhatsApp</h3>
+        <p>Tap Reserve to message us on {{ site.settings().contact_phone || '+91 9947002288' }} with the exact number &amp; price.</p>
+      </div>
+      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="180">
+        <span class="suit-num">03</span>
+        <h3 class="display-heading">Activate Smoothly</h3>
+        <p>Complete quick verification and enjoy a standout number for your brand or personal line.</p>
+      </div>
+    </div>
+
+    <div class="final-banner surface-card" appSpotlightCard appScrollReveal="scale">
+      <div>
+        <span class="eyebrow">READY TO FIND YOURS?</span>
+        <h2 class="display-heading">Step into the full live numbers vault.</h2>
+        <p>Filter all {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() : '' }} live numbers with exact pricing, digit highlighting, bulk quote copy, and direct WhatsApp reservation.</p>
+      </div>
+      <div class="banner-btns">
+        <a routerLink="/fancy-numbers/catalog" class="btn-primary-brand">Open Numbers Catalog ↗</a>
+        <a [href]="site.whatsappUrl('Hi Cratevia! Help me find a fancy mobile number.')" target="_blank" rel="noopener noreferrer" class="btn-outline-brand">Chat on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
