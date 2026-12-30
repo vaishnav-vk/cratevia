@@ -1,35 +1,57 @@
-
-<section class="about-page">
-  <div class="about-label">05 / BEHIND THE CREATIVE</div>
-
-  <h1>WE BELIEVE<br>GOOD DESIGN<br><span>CHANGES EVERYTHING.</span></h1>
-
-  <div class="about-content">
-    <img
-      src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000"
-      alt="Creative studio workspace">
-
-    <div>
-      <span>WHO WE ARE</span>
-      <h2>Not just a design studio. A creative partner.</h2>
-
-      <p>
-        Cratevia is an independent creative studio focused on
-        creating distinctive packaging, brand identities and
-        digital experiences.
-      </p>
-
-      <p>
-        We combine imagination, strategy and design to help
-        businesses build a stronger visual presence.
-      </p>
-
-      <a routerLink="/contact">WORK WITH US ↗</a>
-    </div>
+<section class="page-hero">
+  <div class="container-shell">
+    <span class="eyebrow">{{ site.settings().story_eyebrow }}</span>
+    <h1 class="display-heading page-title">{{ site.settings().story_title }}</h1>
+    <p class="page-intro">{{ site.settings().story_subtitle }}</p>
   </div>
+</section>
 
-  <div class="about-statement">
-    <p>OUR PHILOSOPHY</p>
-    <h2>MAKE IT MEANINGFUL.<br>MAKE IT MEMORABLE.</h2>
+<section class="section-pad">
+  <div class="container-shell chapters">
+    <!-- CHAPTER 1 -->
+    <div class="chapter-row">
+      <div class="chapter-art surface-card" appScrollReveal="left">
+        <img src="assets/illustrations/story-kozhikode.png" alt="Cratevia designers in Kozhikode studio" />
+      </div>
+      <div class="chapter-copy" appScrollReveal="right" [revealDelay]="90">
+        <span class="badge-soft">CHAPTER 01 · {{ site.settings().story_location }}</span>
+        <h2 class="display-heading">A creative partner born in Kozhikode.</h2>
+        <p>{{ site.settings().story_body_1 }}</p>
+        <p>{{ site.settings().story_body_2 }}</p>
+      </div>
+    </div>
+
+    <!-- CHAPTER 2 -->
+    <div class="chapter-row reverse">
+      <div class="chapter-copy" appScrollReveal="left">
+        <span class="badge-soft">CHAPTER 02 · PACKAGING &amp; PRINT</span>
+        <h2 class="display-heading">Paper bags, cloth bags, boxes &amp; marketing tags.</h2>
+        <p>
+          We obsess over textures, handle strength, sharp printing, and smart marketing tags so your customers remember your brand long after unboxing.
+        </p>
+        <a routerLink="/services" class="btn-outline-brand">Explore Packaging Services ↗</a>
+      </div>
+      <div class="chapter-art surface-card" appScrollReveal="right" [revealDelay]="90">
+        <img src="assets/illustrations/story-packaging.png" alt="Paper bags, cloth tote bags, and gift box illustration" />
+      </div>
+    </div>
+
+    <!-- CHAPTER 3 -->
+    <div class="chapter-row">
+      <div class="chapter-art surface-card" appScrollReveal="left">
+        <img src="assets/illustrations/story-digital.png" alt="Websites, automation, NFC and fancy mobile numbers illustration" />
+      </div>
+      <div class="chapter-copy" appScrollReveal="right" [revealDelay]="90">
+        <span class="badge-soft">CHAPTER 03 · DIGITAL &amp; VIP NUMBERS</span>
+        <h2 class="display-heading">Websites, automation &amp; signature numbers.</h2>
+        <p>
+          Beyond physical craft, we engineer modern websites, time-saving workflow automations, NFC cards, and offer curated fancy mobile numbers synced live with transparent pricing.
+        </p>
+        <div class="chapter-btns">
+          <a routerLink="/fancy-numbers" class="btn-primary-brand">Browse Fancy Numbers ↗</a>
+          <a routerLink="/contact" class="btn-outline-brand">Call +91 9947002288</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>

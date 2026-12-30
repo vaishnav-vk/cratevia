@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface Enquiry {
@@ -9,16 +9,12 @@ export interface Enquiry {
   message: string;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class EnquiryService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/enquiries';
 
-  private apiUrl = 'http://127.0.0.1:8000/api/enquiries';
-
-  constructor(private http: HttpClient) {}
-
-  submitEnquiry(data: Enquiry): Observable<any> {
-    return this.http.post(this.apiUrl, data);
+  submitEnquiry(data: Enquiry): Observable<{ status: string; message: string; id: number }> {
+    return this.http.post<{ status: string; message: string; id: number }>(this.apiUrl, data);
   }
 }

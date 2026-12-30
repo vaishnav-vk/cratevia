@@ -1,0 +1,1013 @@
+@if (!auth.checked()) {
+  <div class="admin-loading">
+    <p>Checking studio session...</p>
+  </div>
+} @else if (!auth.authenticated()) {
+  <!-- AUTH GATE: FIRST-TIME SETUP OR SIGN IN -->
+  <div class="auth-screen">
+    <div class="auth-top-bar">
+      <a routerLink="/" class="btn-outline-brand btn-sm">← Back to Website</a>
+      <button type="button" class="btn-outline-brand btn-sm" (click)="theme.toggle()">
+        {{ theme.mode() === 'light' ? 'Dark Mode' : 'Light Mode' }}
+      </button>
+    </div>
+
+    <div class="auth-card surface-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img [src]="site.activeMonogramUrl()" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:50%;" />
+        <img [src]="site.activeLogoUrl()" [alt]="site.settings().brand_name" style="height:20px;width:auto;object-fit:contain;" />
+      </div>
+      <span class="eyebrow">STUDIO ADMIN PANEL</span>
+      <h1 class="display-heading">
+        {{ auth.hasAdmin() ? 'Sign in to customize.' : 'Create your admin account.' }}
+      </h1>
+      <p class="auth-sub">
+        {{
+          auth.hasAdmin()
+            ? 'Manage home featured services, images, logos, brown theme colors, story, and enquiries.'
+            : 'First-time setup: choose your admin username and a strong password (minimum 8 characters).'
+        }}
+      </p>
+
+      @if (!auth.hasAdmin()) {
+        <form (ngSubmit)="submitSetup()" class="auth-form">
+          <div class="field-group">
+            <label for="setup-user">Admin Username</label>
+            <input id="setup-user" class="field-input" type="text" name="username" [(ngModel)]="authUsername" placeholder="e.g. admin" minlength="3" required />
+          </div>
+          <div class="field-group">
+            <label for="setup-pass">Password (8+ characters)</label>
+            <input id="setup-pass" class="field-input" type="password" name="password" [(ngModel)]="authPassword" placeholder="Choose a strong password" minlength="8" required />
+          </div>
+          <div class="field-group">
+            <label for="setup-confirm">Confirm Password</label>
+            <input id="setup-confirm" class="field-input" type="password" name="confirm" [(ngModel)]="authPasswordConfirm" placeholder="Repeat password" minlength="8" required />
+          </div>
+
+          @if (authError()) {
+            <p class="form-error">{{ authError() }}</p>
+          }
+
+          <button type="submit" class="btn-primary-brand" [disabled]="authSubmitting()">
+            {{ authSubmitting() ? 'Creating...' : 'Create Admin Account' }}
+          </button>
+        </form>
+      } @else {
+        <form (ngSubmit)="submitLogin()" class="auth-form">
+          <div class="field-group">
+            <label for="login-user">Username</label>
+            <input id="login-user" class="field-input" type="text" name="username" [(ngModel)]="authUsername" placeholder="Your admin username" required />
+          </div>
+          <div class="field-group">
+            <label for="login-pass">Password</label>
+            <input id="login-pass" class="field-input" type="password" name="password" [(ngModel)]="authPassword" placeholder="Your password" required />
+          </div>
+
+          @if (authError()) {
+            <p class="form-error">{{ authError() }}</p>
+          }
+
+          <button type="submit" class="btn-primary-brand" [disabled]="authSubmitting()">
+            {{ authSubmitting() ? 'Signing in...' : 'Sign In' }}
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- AUTHENTICATED ADMIN WORKSPACE -->
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="sidebar-brand">
+        <span class="eyebrow">ADMIN CMS</span>
+        <strong class="display-heading">{{ settingsDraft.brand_name }}</strong>
+        <span class="user-pill">Signed in as {{ auth.username() }}</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin sections">
+        <button type="button" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
+          Overview
+        </button>
+        <button type="button" [class.active]="activeTab() === 'services'" (click)="setTab('services')">
+          Home Services
+          <span class="nav-count">{{ featuredCount() }}</span>
+        </button>
+        <button type="button" [class.active]="activeTab() === 'testimonials'" (click)="setTab('testimonials')">
+          Testimonials
+          <span class="nav-count">{{ testimonialsList().length }}</span>
+        </button>
+        <button type="button" [class.active]="activeTab() === 'brand'" (click)="setTab('brand')">
+          Brand, Logos &amp; Theme
+        </button>
+        <button type="button" [class.active]="activeTab() === 'content'" (click)="setTab('content')">
+          Home Copy &amp; Story
+        </button>
+        <button type="button" [class.active]="activeTab() === 'portfolio'" (click)="setTab('portfolio')">
+          Portfolio Works
+        </button>
+        <button type="button" [class.active]="activeTab() === 'numbers'" (click)="setTab('numbers')">
+          Fancy Numbers
+        </button>
+        <button type="button" [class.active]="activeTab() === 'enquiries'" (click)="setTab('enquiries')">
+          Enquiries
+          @if (newEnquiriesCount() > 0) {
+            <span class="nav-count nav-count-alert">{{ newEnquiriesCount() }}</span>
+          }
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a routerLink="/" class="btn-outline-brand btn-sm full-btn">View Live Site ↗</a>
+        <button type="button" class="btn-outline-brand btn-sm full-btn" (click)="theme.toggle()">
+          {{ theme.mode() === 'light' ? 'Switch to Dark' : 'Switch to Light' }}
+        </button>
+        <button type="button" class="btn-danger-soft full-btn" (click)="signOut()">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- OVERVIEW TAB -->
+      @if (activeTab() === 'overview') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">STUDIO DASHBOARD</span>
+            <h1 class="display-heading">Welcome back, {{ auth.username() }}.</h1>
+          </div>
+          <a routerLink="/" class="btn-primary-brand">Preview Home Screen ↗</a>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card surface-card">
+            <span class="eyebrow">FEATURED ON HOME</span>
+            <strong>{{ featuredCount() }}</strong>
+            <span class="stat-sub">of {{ servicesList().length }} total services</span>
+          </div>
+          <div class="stat-card surface-card">
+            <span class="eyebrow">PORTFOLIO ITEMS</span>
+            <strong>{{ portfolioList().length }}</strong>
+            <span class="stat-sub">visible on /our-work</span>
+          </div>
+          <div class="stat-card surface-card">
+            <span class="eyebrow">FANCY NUMBERS</span>
+            <strong>{{ numbersList().length }}</strong>
+            <span class="stat-sub">listed on /fancy-numbers</span>
+          </div>
+          <div class="stat-card surface-card">
+            <span class="eyebrow">NEW ENQUIRIES</span>
+            <strong>{{ newEnquiriesCount() }}</strong>
+            <span class="stat-sub">of {{ enquiriesList().length }} total messages</span>
+          </div>
+        </div>
+
+        <div class="quick-actions-grid">
+          <button type="button" class="quick-card surface-card" (click)="setTab('services')">
+            <span class="eyebrow">PHASE 1 PRIORITY</span>
+            <h2 class="display-heading">Edit Featured Our Services</h2>
+            <p>Toggle which services appear on the home screen, reorder them, edit copy, and upload new images.</p>
+          </button>
+          <button type="button" class="quick-card surface-card" (click)="setTab('brand')">
+            <span class="eyebrow">BRANDING</span>
+            <h2 class="display-heading">Upload Logos &amp; Theme Colors</h2>
+            <p>Upload your Light &amp; Dark mode logos and fine-tune your brownish color theme.</p>
+          </button>
+          <button type="button" class="quick-card surface-card" (click)="setTab('content')">
+            <span class="eyebrow">STORY &amp; COPY</span>
+            <h2 class="display-heading">Customize Home &amp; Kozhikode Story</h2>
+            <p>Update the hero headline, About story, process steps, CTA banner, and contact details.</p>
+          </button>
+        </div>
+      }
+
+      <!-- HOME SERVICES TAB (Featured Our Services control center!) -->
+      @if (activeTab() === 'services') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">FEATURED OUR SERVICES</span>
+            <h1 class="display-heading">Control what appears on your home screen.</h1>
+            <p class="panel-sub">
+              Toggle <strong>Home</strong> to show/hide a service in the featured section, use arrows to reorder, or click <strong>Edit</strong> to change its text and image.
+            </p>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="openNewService()">+ Add Service</button>
+        </header>
+
+        <div class="service-rows">
+          @for (item of servicesList(); track item.id; let i = $index) {
+            <div class="service-row surface-card" [class.row-inactive]="!item.is_active">
+              <div class="row-order">
+                <button type="button" class="icon-btn" (click)="moveService(i, -1)" [disabled]="i === 0" title="Move up" aria-label="Move up">↑</button>
+                <span class="order-num">{{ i + 1 }}</span>
+                <button type="button" class="icon-btn" (click)="moveService(i, 1)" [disabled]="i === servicesList().length - 1" title="Move down" aria-label="Move down">↓</button>
+              </div>
+
+              <div class="row-thumb">
+                @if (item.image_url) {
+                  <img [src]="item.image_url" [alt]="item.title" />
+                } @else {
+                  <span>No img</span>
+                }
+              </div>
+
+              <div class="row-info">
+                <div class="row-title-line">
+                  <h3>{{ item.title }}</h3>
+                  <span class="badge-soft">{{ item.category }}</span>
+                </div>
+                <p>{{ item.short_description }}</p>
+              </div>
+
+              <div class="row-toggles">
+                <button
+                  type="button"
+                  class="toggle-chip"
+                  [class.on]="item.is_featured_on_home"
+                  (click)="toggleServiceFlag(item, 'is_featured_on_home')"
+                >
+                  {{ item.is_featured_on_home ? 'On Home ✓' : 'Hidden on Home' }}
+                </button>
+                <button
+                  type="button"
+                  class="toggle-chip"
+                  [class.on]="item.is_wide_card"
+                  (click)="toggleServiceFlag(item, 'is_wide_card')"
+                  title="Span two columns in the Home bento grid"
+                >
+                  {{ item.is_wide_card ? 'Wide Card' : 'Normal' }}
+                </button>
+                <button
+                  type="button"
+                  class="toggle-chip"
+                  [class.on]="item.is_active"
+                  (click)="toggleServiceFlag(item, 'is_active')"
+                >
+                  {{ item.is_active ? 'Active' : 'Disabled' }}
+                </button>
+              </div>
+
+              <div class="row-actions">
+                <button type="button" class="btn-outline-brand btn-sm" (click)="openEditService(item)">Edit</button>
+                <button type="button" class="btn-danger-soft" (click)="requestDelete('service', item.id, item.title)">Delete</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- BRAND, LOGOS & THEME TAB -->
+      @if (activeTab() === 'brand') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">BRAND IDENTITY &amp; THEME</span>
+            <h1 class="display-heading">Logos &amp; brownish color theme.</h1>
+            <p class="panel-sub">Upload your light and dark mode logos once ready. Changes apply site-wide when saved.</p>
+          </div>
+          <div class="header-btns">
+            <button type="button" class="btn-outline-brand" (click)="resetThemeColors()">Reset Colors</button>
+            <button type="button" class="btn-primary-brand" (click)="saveSettings()" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Brand Settings' }}
+            </button>
+          </div>
+        </header>
+
+        <div class="settings-grid">
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Identity</h2>
+            <div class="field-group">
+              <label for="b-name">Brand Name</label>
+              <input id="b-name" class="field-input" [(ngModel)]="settingsDraft.brand_name" />
+            </div>
+            <div class="field-group">
+              <label for="b-tag">Brand Tagline</label>
+              <input id="b-tag" class="field-input" [(ngModel)]="settingsDraft.brand_tagline" />
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Theme Colors</h2>
+            <div class="color-grid">
+              <div class="field-group">
+                <label for="c-accent">Primary Brown Accent</label>
+                <div class="color-row">
+                  <input type="color" [value]="settingsDraft.accent_color" (input)="settingsDraft.accent_color = $any($event.target).value; previewColors()" />
+                  <input id="c-accent" class="field-input" [(ngModel)]="settingsDraft.accent_color" (change)="previewColors()" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="c-hover">Accent Hover</label>
+                <div class="color-row">
+                  <input type="color" [value]="settingsDraft.accent_hover_color" (input)="settingsDraft.accent_hover_color = $any($event.target).value; previewColors()" />
+                  <input id="c-hover" class="field-input" [(ngModel)]="settingsDraft.accent_hover_color" (change)="previewColors()" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="c-light">Light Background</label>
+                <div class="color-row">
+                  <input type="color" [value]="settingsDraft.light_bg_color" (input)="settingsDraft.light_bg_color = $any($event.target).value; previewColors()" />
+                  <input id="c-light" class="field-input" [(ngModel)]="settingsDraft.light_bg_color" (change)="previewColors()" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="c-dark">Dark Background</label>
+                <div class="color-row">
+                  <input type="color" [value]="settingsDraft.dark_bg_color" (input)="settingsDraft.dark_bg_color = $any($event.target).value; previewColors()" />
+                  <input id="c-dark" class="field-input" [(ngModel)]="settingsDraft.dark_bg_color" (change)="previewColors()" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Light Mode Logo</h2>
+            <p class="field-hint">Shown on the warm light background (PNG, JPG, or WebP up to 5 MB).</p>
+            <div class="logo-preview-box light-preview">
+              @if (settingsDraft.logo_light_url) {
+                <img [src]="settingsDraft.logo_light_url" alt="Light mode logo preview" />
+              } @else {
+                <span>No logo uploaded yet — using text mark</span>
+              }
+            </div>
+            <div class="upload-row">
+              <label class="btn-outline-brand btn-sm upload-label">
+                {{ uploadingField() === 'logo_light_url' ? 'Uploading...' : 'Upload Light Logo' }}
+                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'logo_light_url')" hidden />
+              </label>
+              @if (settingsDraft.logo_light_url) {
+                <button type="button" class="btn-danger-soft" (click)="settingsDraft.logo_light_url = ''">Clear</button>
+              }
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Dark Mode Logo</h2>
+            <p class="field-hint">Shown when visitors toggle dark mode.</p>
+            <div class="logo-preview-box dark-preview">
+              @if (settingsDraft.logo_dark_url) {
+                <img [src]="settingsDraft.logo_dark_url" alt="Dark mode logo preview" />
+              } @else {
+                <span>No logo uploaded yet — using light logo or text mark</span>
+              }
+            </div>
+            <div class="upload-row">
+              <label class="btn-outline-brand btn-sm upload-label">
+                {{ uploadingField() === 'logo_dark_url' ? 'Uploading...' : 'Upload Dark Logo' }}
+                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'logo_dark_url')" hidden />
+              </label>
+              @if (settingsDraft.logo_dark_url) {
+                <button type="button" class="btn-danger-soft" (click)="settingsDraft.logo_dark_url = ''">Clear</button>
+              }
+            </div>
+          </section>
+        </div>
+      }
+
+      <!-- HOME COPY & KOZHIKODE STORY TAB -->
+      @if (activeTab() === 'content') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">FULL CUSTOMIZATION</span>
+            <h1 class="display-heading">Home copy, story &amp; contact details.</h1>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="saveSettings()" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : 'Save All Changes' }}
+          </button>
+        </header>
+
+        <div class="settings-stack">
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Hero Section</h2>
+            <div class="two-col">
+              <div class="field-group">
+                <label>Eyebrow</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_eyebrow" />
+              </div>
+              <div class="field-group">
+                <label>Image Caption</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_image_caption" />
+              </div>
+              <div class="field-group">
+                <label>Headline Line 1</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_title_line1" />
+              </div>
+              <div class="field-group">
+                <label>Headline Line 2</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_title_line2" />
+              </div>
+              <div class="field-group">
+                <label>Headline Accent Line</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_title_accent" />
+              </div>
+              <div class="field-group">
+                <label>Primary Button Text</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_cta_text" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Hero Description</label>
+              <textarea class="field-textarea" rows="3" [(ngModel)]="settingsDraft.hero_description"></textarea>
+            </div>
+            <div class="inline-image-editor">
+              @if (settingsDraft.hero_image_url) {
+                <img [src]="settingsDraft.hero_image_url" alt="Hero preview" class="mini-preview" />
+              }
+              <div class="field-group flex-1">
+                <label>Hero Image</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.hero_image_url" />
+                <label class="btn-outline-brand btn-sm upload-label">
+                  {{ uploadingField() === 'hero_image_url' ? 'Uploading...' : 'Upload Hero Image' }}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'hero_image_url')" hidden />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Featured Services Section Heading</h2>
+            <div class="two-col">
+              <div class="field-group">
+                <label>Eyebrow</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.services_section_eyebrow" />
+              </div>
+              <div class="field-group">
+                <label>Title</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.services_section_title" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Subtitle</label>
+              <textarea class="field-textarea" rows="2" [(ngModel)]="settingsDraft.services_section_subtitle"></textarea>
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Our Story (Kozhikode, Kerala)</h2>
+            <div class="two-col">
+              <div class="field-group">
+                <label>Story Eyebrow</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_eyebrow" />
+              </div>
+              <div class="field-group">
+                <label>Location</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_location" />
+              </div>
+              <div class="field-group">
+                <label>Story Title</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_title" />
+              </div>
+              <div class="field-group">
+                <label>Story Subtitle</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_subtitle" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Paragraph 1</label>
+              <textarea class="field-textarea" rows="3" [(ngModel)]="settingsDraft.story_body_1"></textarea>
+            </div>
+            <div class="field-group">
+              <label>Paragraph 2</label>
+              <textarea class="field-textarea" rows="3" [(ngModel)]="settingsDraft.story_body_2"></textarea>
+            </div>
+            <div class="three-col">
+              <div class="field-group">
+                <label>Highlight 1</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_stat_1_label" />
+              </div>
+              <div class="field-group">
+                <label>Highlight 2</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_stat_2_label" />
+              </div>
+              <div class="field-group">
+                <label>Highlight 3</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_stat_3_label" />
+              </div>
+            </div>
+            <div class="inline-image-editor">
+              @if (settingsDraft.story_image_url) {
+                <img [src]="settingsDraft.story_image_url" alt="Story preview" class="mini-preview" />
+              }
+              <div class="field-group flex-1">
+                <label>Story Image</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.story_image_url" />
+                <label class="btn-outline-brand btn-sm upload-label">
+                  {{ uploadingField() === 'story_image_url' ? 'Uploading...' : 'Upload Story Image' }}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'story_image_url')" hidden />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-card surface-card">
+            <div class="card-header-inline">
+              <h2 class="display-heading">Process Steps</h2>
+              <button type="button" class="btn-outline-brand btn-sm" (click)="addProcessStep()">+ Add Step</button>
+            </div>
+            @for (step of settingsDraft.process_steps; track $index; let i = $index) {
+              <div class="step-editor">
+                <input class="field-input step-num" [(ngModel)]="step.number" placeholder="01" />
+                <input class="field-input" [(ngModel)]="step.title" placeholder="Step title" />
+                <input class="field-input flex-2" [(ngModel)]="step.description" placeholder="Step description" />
+                <button type="button" class="btn-danger-soft" (click)="removeProcessStep(i)">Remove</button>
+              </div>
+            }
+          </section>
+
+          <section class="settings-card surface-card">
+            <h2 class="display-heading">Bottom CTA &amp; Contact Details</h2>
+            <div class="two-col">
+              <div class="field-group">
+                <label>CTA Title</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.cta_title" />
+              </div>
+              <div class="field-group">
+                <label>CTA Button Text</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.cta_button_text" />
+              </div>
+              <div class="field-group">
+                <label>Email</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.contact_email" />
+              </div>
+              <div class="field-group">
+                <label>Phone</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.contact_phone" />
+              </div>
+              <div class="field-group">
+                <label>Address</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.contact_address" />
+              </div>
+              <div class="field-group">
+                <label>Instagram URL</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.social_instagram" placeholder="https://instagram.com/..." />
+              </div>
+            </div>
+            <div class="field-group">
+              <label>CTA Description</label>
+              <textarea class="field-textarea" rows="2" [(ngModel)]="settingsDraft.cta_description"></textarea>
+            </div>
+            <div class="field-group">
+              <label>Footer Tagline</label>
+              <textarea class="field-textarea" rows="2" [(ngModel)]="settingsDraft.footer_tagline"></textarea>
+            </div>
+            <div class="inline-image-editor">
+              @if (settingsDraft.cta_image_url) {
+                <img [src]="settingsDraft.cta_image_url" alt="CTA preview" class="mini-preview" />
+              }
+              <div class="field-group flex-1">
+                <label>CTA Image</label>
+                <input class="field-input" [(ngModel)]="settingsDraft.cta_image_url" />
+                <label class="btn-outline-brand btn-sm upload-label">
+                  {{ uploadingField() === 'cta_image_url' ? 'Uploading...' : 'Upload CTA Image' }}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'cta_image_url')" hidden />
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+      }
+
+      <!-- TESTIMONIALS TAB -->
+      @if (activeTab() === 'testimonials') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">CLIENT STORIES</span>
+            <h1 class="display-heading">Testimonials &amp; Product Reviews.</h1>
+            <p class="panel-sub">Add client reviews with the product delivered and a photo — they appear live on your Home screen.</p>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="openNewTestimonial()">+ Add Testimonial</button>
+        </header>
+
+        <div class="admin-card-grid">
+          @for (item of testimonialsList(); track item.id) {
+            <article class="admin-item-card surface-card">
+              <div class="item-card-media">
+                @if (item.image_url) {
+                  <img [src]="item.image_url" [alt]="item.product_name || item.client_name" />
+                }
+              </div>
+              <div class="item-card-body">
+                <span class="badge-soft">{{ item.product_name || 'Client Review' }}</span>
+                <h3>{{ item.client_name }}</h3>
+                <p>{{ item.company }}</p>
+                <p>"{{ item.quote }}"</p>
+                <div class="item-card-actions">
+                  <button type="button" class="btn-outline-brand btn-sm" (click)="openEditTestimonial(item)">Edit</button>
+                  <button type="button" class="btn-danger-soft" (click)="requestDelete('testimonial', item.id, item.client_name)">Delete</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- PORTFOLIO TAB -->
+      @if (activeTab() === 'portfolio') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">PORTFOLIO WORKS</span>
+            <h1 class="display-heading">Manage /our-work projects.</h1>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="openNewPortfolio()">+ Add Project</button>
+        </header>
+
+        <div class="admin-card-grid">
+          @for (item of portfolioList(); track item.id) {
+            <article class="admin-item-card surface-card">
+              <div class="item-card-media">
+                @if (item.image_url) {
+                  <img [src]="item.image_url" [alt]="item.title" />
+                }
+              </div>
+              <div class="item-card-body">
+                <span class="badge-soft">{{ item.category }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.project_type }}</p>
+                <div class="item-card-actions">
+                  <button type="button" class="btn-outline-brand btn-sm" (click)="openEditPortfolio(item)">Edit</button>
+                  <button type="button" class="btn-danger-soft" (click)="requestDelete('portfolio', item.id, item.title)">Delete</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- FANCY NUMBERS TAB -->
+      @if (activeTab() === 'numbers') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">FANCY MOBILE NUMBERS</span>
+            <h1 class="display-heading">Manage your VIP number inventory.</h1>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="openNewNumber()">+ Add Number</button>
+        </header>
+
+        <div class="service-rows">
+          @for (item of numbersList(); track item.id) {
+            <div class="service-row surface-card">
+              <div class="row-info">
+                <div class="row-title-line">
+                  <h3 class="number-mono">{{ item.number_display }}</h3>
+                  <span class="badge-soft">{{ item.category }}</span>
+                  <span
+                    class="badge-soft"
+                    [class.badge-success]="item.status === 'available'"
+                    [class.badge-warning]="item.status === 'reserved'"
+                    [class.badge-danger]="item.status === 'sold'"
+                  >
+                    {{ item.status }}
+                  </span>
+                  @if (item.is_featured) {
+                    <span class="badge-soft">Home Featured</span>
+                  }
+                </div>
+                <p>{{ item.price_label }} · {{ item.notes }}</p>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn-outline-brand btn-sm" (click)="openEditNumber(item)">Edit</button>
+                <button type="button" class="btn-danger-soft" (click)="requestDelete('number', item.id, item.number_display)">Delete</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ENQUIRIES TAB -->
+      @if (activeTab() === 'enquiries') {
+        <header class="panel-header">
+          <div>
+            <span class="eyebrow">CUSTOMER INBOX</span>
+            <h1 class="display-heading">Enquiries &amp; quotations.</h1>
+          </div>
+          <button type="button" class="btn-outline-brand btn-sm" (click)="maskEmails.set(!maskEmails())">
+            {{ maskEmails() ? 'Reveal Emails' : 'Mask Emails' }}
+          </button>
+        </header>
+
+        <div class="service-rows">
+          @for (item of enquiriesList(); track item.id) {
+            <div class="enquiry-row surface-card">
+              <div class="row-info">
+                <div class="row-title-line">
+                  <h3>{{ item.name }}</h3>
+                  <span class="badge-soft">{{ item.service }}</span>
+                  <span class="email-label">{{ formatEmail(item.email) }}</span>
+                </div>
+                <p>{{ item.message }}</p>
+              </div>
+              <div class="row-actions">
+                <select class="field-select status-select" [value]="item.status" (change)="updateEnquiryStatus(item, $event)" aria-label="Enquiry status">
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="closed">Closed</option>
+                </select>
+                <button type="button" class="btn-danger-soft" (click)="requestDelete('enquiry', item.id, item.name)">Delete</button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </main>
+  </div>
+
+  <!-- SERVICE EDIT / CREATE MODAL -->
+  @if (serviceModalOpen()) {
+    <div class="modal-backdrop" (click)="closeServiceModal()">
+      <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2 class="display-heading">{{ editingServiceId() === null ? 'Add New Service' : 'Edit Service' }}</h2>
+          <button type="button" class="icon-btn" (click)="closeServiceModal()" aria-label="Close">×</button>
+        </div>
+
+        <form (ngSubmit)="saveService()" class="editor-form">
+          <div class="two-col">
+            <div class="field-group">
+              <label>Service Title</label>
+              <input class="field-input" name="title" [(ngModel)]="serviceDraft.title" placeholder="e.g. Paper Bags" required />
+            </div>
+            <div class="field-group">
+              <label>Category</label>
+              <input class="field-input" name="category" [(ngModel)]="serviceDraft.category" placeholder="Packaging / Digital & Automation / Branding & Print" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Short Description (shown on Home card)</label>
+            <textarea class="field-textarea" rows="2" name="short" [(ngModel)]="serviceDraft.short_description"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label>Full Description (shown on Services page)</label>
+            <textarea class="field-textarea" rows="3" name="full" [(ngModel)]="serviceDraft.full_description"></textarea>
+          </div>
+
+          <!-- IMAGE UPLOAD + BUILT-IN GALLERY PICKER -->
+          <div class="image-picker-block">
+            <label class="picker-title">Service Image (Upload or Pick)</label>
+            <div class="inline-image-editor">
+              @if (serviceDraft.image_url) {
+                <img [src]="serviceDraft.image_url" alt="Service preview" class="mini-preview" />
+              }
+              <div class="field-group flex-1">
+                <input class="field-input" name="img" [(ngModel)]="serviceDraft.image_url" placeholder="/api/media/... or assets/images/..." />
+                <div class="upload-row">
+                  <label class="btn-primary-brand btn-sm upload-label">
+                    {{ uploadingField() === 'service' ? 'Uploading...' : 'Upload New Image' }}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'service')" hidden />
+                  </label>
+                  <span class="field-hint">PNG, JPG, or WebP (max 5 MB)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="gallery-strip">
+              @for (img of builtinImages; track img.url) {
+                <button
+                  type="button"
+                  class="gallery-thumb"
+                  [class.selected]="serviceDraft.image_url === img.url"
+                  (click)="serviceDraft.image_url = img.url"
+                  [title]="img.label"
+                >
+                  <img [src]="img.url" [alt]="img.label" />
+                </button>
+              }
+              @for (m of mediaList(); track m.id) {
+                <button
+                  type="button"
+                  class="gallery-thumb"
+                  [class.selected]="serviceDraft.image_url === m.url"
+                  (click)="serviceDraft.image_url = m.url"
+                  [title]="m.original_name"
+                >
+                  <img [src]="m.url" [alt]="m.original_name" />
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label>Button Label</label>
+              <input class="field-input" name="ctaLabel" [(ngModel)]="serviceDraft.cta_label" placeholder="Request Quote" />
+            </div>
+            <div class="field-group">
+              <label>Button Link</label>
+              <input class="field-input" name="ctaLink" [(ngModel)]="serviceDraft.cta_link" placeholder="/request-a-quote" />
+            </div>
+          </div>
+
+          <div class="checks-row">
+            <label class="check-item">
+              <input type="checkbox" name="featured" [(ngModel)]="serviceDraft.is_featured_on_home" />
+              Show on Home (Featured Our Services)
+            </label>
+            <label class="check-item">
+              <input type="checkbox" name="wide" [(ngModel)]="serviceDraft.is_wide_card" />
+              Wide Card (2-column span)
+            </label>
+            <label class="check-item">
+              <input type="checkbox" name="active" [(ngModel)]="serviceDraft.is_active" />
+              Active (visible)
+            </label>
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn-outline-brand" (click)="closeServiceModal()">Cancel</button>
+            <button type="submit" class="btn-primary-brand" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Service' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- PORTFOLIO MODAL -->
+  @if (portfolioModalOpen()) {
+    <div class="modal-backdrop" (click)="portfolioModalOpen.set(false)">
+      <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2 class="display-heading">{{ editingPortfolioId() === null ? 'Add Portfolio Project' : 'Edit Portfolio Project' }}</h2>
+          <button type="button" class="icon-btn" (click)="portfolioModalOpen.set(false)">×</button>
+        </div>
+
+        <form (ngSubmit)="savePortfolio()" class="editor-form">
+          <div class="two-col">
+            <div class="field-group">
+              <label>Project Title</label>
+              <input class="field-input" name="ptitle" [(ngModel)]="portfolioDraft.title" required />
+            </div>
+            <div class="field-group">
+              <label>Category</label>
+              <input class="field-input" name="pcat" [(ngModel)]="portfolioDraft.category" placeholder="Packaging / Branding / Digital" required />
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Project Type</label>
+            <input class="field-input" name="ptype" [(ngModel)]="portfolioDraft.project_type" placeholder="e.g. Paper Bags & Retail Identity" />
+          </div>
+          <div class="field-group">
+            <label>Description</label>
+            <textarea class="field-textarea" rows="3" name="pdesc" [(ngModel)]="portfolioDraft.description"></textarea>
+          </div>
+          <div class="inline-image-editor">
+            @if (portfolioDraft.image_url) {
+              <img [src]="portfolioDraft.image_url" alt="Portfolio preview" class="mini-preview" />
+            }
+            <div class="field-group flex-1">
+              <label>Image</label>
+              <input class="field-input" name="pimg" [(ngModel)]="portfolioDraft.image_url" />
+              <label class="btn-primary-brand btn-sm upload-label">
+                {{ uploadingField() === 'portfolio' ? 'Uploading...' : 'Upload Image' }}
+                <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'portfolio')" hidden />
+              </label>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-outline-brand" (click)="portfolioModalOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary-brand" [disabled]="saving()">Save Project</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- FANCY NUMBER MODAL -->
+  @if (numberModalOpen()) {
+    <div class="modal-backdrop" (click)="numberModalOpen.set(false)">
+      <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2 class="display-heading">{{ editingNumberId() === null ? 'Add Fancy Number' : 'Edit Fancy Number' }}</h2>
+          <button type="button" class="icon-btn" (click)="numberModalOpen.set(false)">×</button>
+        </div>
+
+        <form (ngSubmit)="saveNumber()" class="editor-form">
+          <div class="two-col">
+            <div class="field-group">
+              <label>Mobile Number</label>
+              <input class="field-input" name="ndisp" [(ngModel)]="numberDraft.number_display" placeholder="98470 00786" required />
+            </div>
+            <div class="field-group">
+              <label>Category</label>
+              <input class="field-input" name="ncat" [(ngModel)]="numberDraft.category" placeholder="VIP / Mirror / Repeating / Lucky" required />
+            </div>
+            <div class="field-group">
+              <label>Price Label</label>
+              <input class="field-input" name="nprice" [(ngModel)]="numberDraft.price_label" placeholder="Enquire for price" />
+            </div>
+            <div class="field-group">
+              <label>Status</label>
+              <select class="field-select" name="nstatus" [(ngModel)]="numberDraft.status">
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+                <option value="sold">Sold</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Notes</label>
+            <input class="field-input" name="nnotes" [(ngModel)]="numberDraft.notes" placeholder="Short highlight about this number pattern" />
+          </div>
+          <label class="check-item">
+            <input type="checkbox" name="nfeat" [(ngModel)]="numberDraft.is_featured" />
+            Show on Home Page Spotlight
+          </label>
+          <div class="modal-foot">
+            <button type="button" class="btn-outline-brand" (click)="numberModalOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary-brand" [disabled]="saving()">Save Number</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- TESTIMONIAL MODAL -->
+  @if (testimonialModalOpen()) {
+    <div class="modal-backdrop" (click)="testimonialModalOpen.set(false)">
+      <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <h2 class="display-heading">{{ editingTestimonialId() === null ? 'Add Testimonial' : 'Edit Testimonial' }}</h2>
+          <button type="button" class="icon-btn" (click)="testimonialModalOpen.set(false)">×</button>
+        </div>
+
+        <form (ngSubmit)="saveTestimonial()" class="editor-form">
+          <div class="two-col">
+            <div class="field-group">
+              <label>Client Name</label>
+              <input class="field-input" name="tname" [(ngModel)]="testimonialDraft.client_name" placeholder="e.g. Arjun Nair" required />
+            </div>
+            <div class="field-group">
+              <label>Brand / Company</label>
+              <input class="field-input" name="tcomp" [(ngModel)]="testimonialDraft.company" placeholder="e.g. Kozhikode Bakehouse" />
+            </div>
+            <div class="field-group">
+              <label>Product / Service Delivered</label>
+              <input class="field-input" name="tprod" [(ngModel)]="testimonialDraft.product_name" placeholder="e.g. Custom Kraft Paper Bags" />
+            </div>
+            <div class="field-group">
+              <label>Rating (1–5)</label>
+              <select class="field-select" name="trating" [(ngModel)]="testimonialDraft.rating">
+                <option [ngValue]="5">5 Stars</option>
+                <option [ngValue]="4">4 Stars</option>
+                <option [ngValue]="3">3 Stars</option>
+                <option [ngValue]="2">2 Stars</option>
+                <option [ngValue]="1">1 Star</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Client Review Quote</label>
+            <textarea class="field-textarea" rows="3" name="tquote" [(ngModel)]="testimonialDraft.quote" placeholder="What did the client say about your product and service?" required></textarea>
+          </div>
+
+          <div class="image-picker-block">
+            <label class="picker-title">Product / Client Image</label>
+            <div class="inline-image-editor">
+              @if (testimonialDraft.image_url) {
+                <img [src]="testimonialDraft.image_url" alt="Testimonial preview" class="mini-preview" />
+              }
+              <div class="field-group flex-1">
+                <input class="field-input" name="timg" [(ngModel)]="testimonialDraft.image_url" />
+                <label class="btn-primary-brand btn-sm upload-label">
+                  {{ uploadingField() === 'testimonial' ? 'Uploading...' : 'Upload Product Photo' }}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onUploadFile($event, 'testimonial')" hidden />
+                </label>
+              </div>
+            </div>
+            <div class="gallery-strip">
+              @for (img of builtinImages; track img.url) {
+                <button type="button" class="gallery-thumb" [class.selected]="testimonialDraft.image_url === img.url" (click)="testimonialDraft.image_url = img.url">
+                  <img [src]="img.url" [alt]="img.label" />
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="checks-row">
+            <label class="check-item">
+              <input type="checkbox" name="tfeat" [(ngModel)]="testimonialDraft.is_featured_on_home" />
+              Show on Home Screen
+            </label>
+            <label class="check-item">
+              <input type="checkbox" name="tact" [(ngModel)]="testimonialDraft.is_active" />
+              Active
+            </label>
+          </div>
+
+          <div class="modal-foot">
+            <button type="button" class="btn-outline-brand" (click)="testimonialModalOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary-brand" [disabled]="saving()">Save Testimonial</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <app-confirm-modal
+    [open]="deleteTarget() !== null"
+    title="Confirm deletion"
+    [message]="'Delete ' + (deleteTarget()?.label ?? '') + '? This action cannot be undone.'"
+    confirmLabel="Delete"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleteTarget.set(null)"
+  />
+}

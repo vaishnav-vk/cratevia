@@ -1,0 +1,41 @@
+<footer class="site-footer">
+  <div class="container-shell footer-grid">
+    <div class="footer-brand">
+      <a routerLink="/" class="footer-logo">
+        <img [src]="site.activeMonogramUrl()" alt="" class="footer-mono" aria-hidden="true" />
+        <img [src]="site.activeLogoUrl()" [alt]="site.settings().brand_name" class="footer-logo-img" />
+      </a>
+      <p class="footer-desc">{{ site.settings().footer_tagline }}</p>
+      <span class="badge-soft">{{ site.settings().story_location }}</span>
+    </div>
+
+    <div class="footer-col">
+      <h3>Explore</h3>
+      <a routerLink="/">Home</a>
+      <a routerLink="/services">Our Services</a>
+      <a routerLink="/our-work">Portfolio</a>
+      <a routerLink="/fancy-numbers">Fancy Mobile Numbers</a>
+      <a routerLink="/about">Our Story</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Connect</h3>
+      <a [href]="'mailto:' + site.settings().contact_email">{{ site.settings().contact_email }}</a>
+      @if (site.settings().contact_phone) {
+        <a [href]="'tel:' + site.settings().contact_phone">{{ site.settings().contact_phone }}</a>
+      }
+      <span class="footer-address">{{ site.settings().contact_address }}</span>
+      <a
+        [href]="site.whatsappUrl('Hi Cratevia! I would like to request a quote.')"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-cta-link"
+      >Get Quote on WhatsApp ↗</a>
+    </div>
+  </div>
+
+  <div class="container-shell footer-bottom">
+    <span>© {{ year }} {{ site.settings().brand_name }}. Crafted in Kozhikode, Kerala.</span>
+    <a routerLink="/login" class="admin-link">Admin Login ↗</a>
+  </div>
+</footer>

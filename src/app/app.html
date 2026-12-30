@@ -1,4 +1,17 @@
+<div class="site-shell">
+  @if (!isAdminRoute()) {
+    <app-scroll-progress />
+    <app-navbar />
+  }
 
-<main class="website">
-  <router-outlet />
-</main>
+  <main class="site-main">
+    <router-outlet />
+  </main>
+
+  @if (!isAdminRoute()) {
+    <app-footer />
+    <app-whatsapp-fab />
+  }
+
+  <app-toast-container />
+</div>

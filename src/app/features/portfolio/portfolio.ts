@@ -1,54 +1,32 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { SiteContentService } from '../../core/services/site-content.service';
+import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
 
 @Component({
-  imports: [],
   selector: 'app-portfolio',
-  styleUrl: './portfolio.css',
+  imports: [ScrollRevealDirective],
   templateUrl: './portfolio.html',
+  styleUrl: './portfolio.css',
 })
 export class Portfolio {
-   selectedCategory = 'All';
+  readonly site = inject(SiteContentService);
+  readonly selectedCategory = signal('All');
 
-  projects = [
-    {
-      name: 'Natura',
-      category: 'Packaging',
-      type: 'Skincare Packaging',
-      image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=900'
-    },
-    {
-      name: 'Black Edition',
-      category: 'Branding',
-      type: 'Brand Identity',
-      image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=900'
-    },
-    {
-      name: 'Monochrome',
-      category: 'Website',
-      type: 'Digital Experience',
-      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900'
-    },
-    {
-      name: 'Form & Function',
-      category: 'Packaging',
-      type: 'Product Packaging',
-      image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=900'
+  readonly categories = computed(() => {
+    const cats = new Set<string>(['All']);
+    for (const item of this.site.portfolio()) {
+      if (item.category) cats.add(item.category);
     }
-  ];
+    return Array.from(cats);
+  });
 
-  categories = ['All', 'Packaging', 'Branding', 'Website'];
+  readonly filteredProjects = computed(() => {
+    const cat = this.selectedCategory();
+    if (cat === 'All') return this.site.portfolio();
+    return this.site.portfolio().filter(p => p.category === cat);
+  });
 
-  get filteredProjects() {
-    if (this.selectedCategory === 'All') {
-      return this.projects;
-    }
-
-    return this.projects.filter(
-      project => project.category === this.selectedCategory
-    );
-  }
-
-  selectCategory(category: string) {
-    this.selectedCategory = category;
+  selectCategory(cat: string): void {
+    this.selectedCategory.set(cat);
   }
 }

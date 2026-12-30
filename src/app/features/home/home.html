@@ -1,243 +1,410 @@
-
 <!-- HERO SECTION -->
 <section class="hero" id="home">
+  <div class="hero-orb" aria-hidden="true"></div>
+  <div class="container-shell hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow hero-stagger-1">{{ site.settings().hero_eyebrow }}</span>
 
-  <div class="hero-top">
-    <a routerLink="/" class="logo">CRATEVIA<sup>®</sup></a>
-    <span>PACKAGING / BRANDING / PRINT</span>
-  </div>
-
-  <div class="hero-content">
-
-    <div class="hero-text">
-      <span class="eyebrow">PACKAGING FOR MODERN BRANDS</span>
-
-      <h1>
-        PACKAGING<br>
-        THAT<br>
-        <span>SPEAKS.</span>
+      <h1 class="display-heading hero-title hero-stagger-2">
+        {{ site.settings().hero_title_line1 }}<br />
+        {{ site.settings().hero_title_line2 }}<br />
+        <span class="hero-accent">{{ site.settings().hero_title_accent }}</span>
       </h1>
 
-      <p>
-        We create custom packaging and brand experiences
-        that make your business memorable.
-      </p>
+      <p class="hero-desc hero-stagger-3">{{ site.settings().hero_description }}</p>
 
-      <a href="#products" class="light-button">
-        EXPLORE OUR COLLECTION ↗
-      </a>
+      <div class="hero-actions hero-stagger-4">
+        @if (isAnchorLink(site.settings().hero_cta_link)) {
+          <a [href]="site.settings().hero_cta_link" class="btn-primary-brand">
+            {{ site.settings().hero_cta_text }} ↗
+          </a>
+        } @else if (isExternalLink(site.settings().hero_cta_link)) {
+          <a [href]="site.settings().hero_cta_link" target="_blank" rel="noopener noreferrer" class="btn-primary-brand">
+            {{ site.settings().hero_cta_text }} ↗
+          </a>
+        } @else {
+          <a [routerLink]="site.settings().hero_cta_link || '/services'" class="btn-primary-brand">
+            {{ site.settings().hero_cta_text }} ↗
+          </a>
+        }
 
-      <div class="scroll-text">SCROLL TO DISCOVER ↓</div>
+        <a
+          [href]="site.whatsappUrl('Hi Cratevia! I would like to request a quote.')"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-outline-brand"
+        >
+          Get Quote on WhatsApp ↗
+        </a>
+      </div>
+
+      <div class="hero-meta hero-stagger-4">
+        <span>Scroll to explore</span>
+        <span class="scroll-line" aria-hidden="true"></span>
+      </div>
     </div>
 
-    <div class="hero-image">
-      <img
-        src="assets/images/hero-packaging.jpg"
-        alt="Cratevia packaging collection"
-      >
-      <span>01 / THE CRATEVIA COLLECTION</span>
+    <div class="hero-visual hero-stagger-3">
+      <div class="hero-frame" appSpotlightCard>
+        @if (site.settings().hero_image_url) {
+          <img [src]="site.settings().hero_image_url" [alt]="site.settings().brand_name + ' showcase'" />
+        }
+        <div class="floating-seal" aria-hidden="true">
+          <img [src]="site.activeMonogramUrl()" alt="" />
+        </div>
+      </div>
+      <div class="hero-caption">
+        <span>{{ site.settings().hero_image_caption }}</span>
+        <span>{{ site.settings().story_location }}</span>
+      </div>
     </div>
-
   </div>
 </section>
 
-
-<!-- PRODUCT COLLECTION -->
-<section class="products" id="products">
-
-  <div class="section-heading">
-    <span class="eyebrow">01 / OUR COLLECTION</span>
-
-    <h2>MADE FOR<br>YOUR BRAND.</h2>
-
-    <p>
-      Discover packaging solutions designed
-      to give your brand a distinctive identity.
-    </p>
+<!-- INFINITE DISCIPLINES MARQUEE -->
+<div class="marquee-band" aria-hidden="true">
+  <div class="marquee-track">
+    @for (label of marqueeItems; track label) {
+      <span class="marquee-item">{{ label }} <em>✦</em></span>
+    }
+    @for (label of marqueeItems; track label + '-dup') {
+      <span class="marquee-item">{{ label }} <em>✦</em></span>
+    }
   </div>
+</div>
 
-  <div class="product-grid">
-
-    <a routerLink="/request-a-quote" class="product-card wide">
-      <img
-        src="assets/images/courier-bags.jpg"
-        alt="Custom courier bags"
-      >
-      <div class="product-label">
-        <span>01 / COURIER BAGS</span>
-        <span>↗</span>
-      </div>
+<!-- BENTO STUDIO METRICS RIBBON -->
+<div class="metrics-ribbon">
+  <div class="container-shell metrics-grid">
+    <a routerLink="/fancy-numbers" class="metric-tile" appSpotlightCard appScrollReveal="up">
+      <span class="metric-val">
+        <span class="pulse-live" aria-hidden="true"></span>
+        {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + '+' : 'VIP' }}
+      </span>
+      <span class="metric-lbl">Live Fancy Mobile Numbers</span>
     </a>
-
-    <a routerLink="/request-a-quote" class="product-card">
-      <img
-        src="assets/images/paper-bags.jpg"
-        alt="Custom paper bags"
-      >
-      <div class="product-label">
-        <span>02 / PAPER BAGS</span>
-        <span>↗</span>
-      </div>
+    <a routerLink="/services" class="metric-tile" appSpotlightCard appScrollReveal="up" [revealDelay]="70">
+      <span class="metric-val">{{ site.homeServices().length }}</span>
+      <span class="metric-lbl">Featured Studio Services</span>
     </a>
-
-    <a routerLink="/request-a-quote" class="product-card">
-      <img
-        src="assets/images/cloth-bags.jpg"
-        alt="Custom cloth bags"
-      >
-      <div class="product-label">
-        <span>03 / CLOTH BAGS</span>
-        <span>↗</span>
-      </div>
+    <a routerLink="/about" class="metric-tile" appSpotlightCard appScrollReveal="up" [revealDelay]="140">
+      <span class="metric-val">Kozhikode</span>
+      <span class="metric-lbl">Kerala · Design &amp; Packaging Hub</span>
     </a>
-
-    <a routerLink="/request-a-quote" class="product-card">
-      <img
-        src="assets/images/custom-boxes.jpg"
-        alt="Custom packaging boxes"
-      >
-      <div class="product-label">
-        <span>04 / CUSTOM BOXES</span>
-        <span>↗</span>
-      </div>
-    </a>
-
-    <a routerLink="/request-a-quote" class="product-card">
-      <img
-        src="assets/images/nfc-cards.jpg"
-        alt="NFC business cards"
-      >
-      <div class="product-label">
-        <span>05 / NFC CARDS</span>
-        <span>↗</span>
-      </div>
-    </a>
-
-  </div>
-</section>
-
-
-<!-- BRAND STATEMENT -->
-<section class="brand-section">
-
-  <div class="brand-image">
-    <img
-      src="assets/images/packaging-detail.jpg"
-      alt="Premium packaging details"
+    <a
+      [href]="site.whatsappUrl('Hi Cratevia! I would like to chat with your studio.')"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="metric-tile"
+      appSpotlightCard
+      appScrollReveal="up"
+      [revealDelay]="210"
     >
-  </div>
-
-  <div class="brand-content">
-
-    <span class="eyebrow">02 / THE CRATEVIA DIFFERENCE</span>
-
-    <h2>
-      NOT JUST A<br>
-      PACKAGE.<br>
-      <span>AN EXPERIENCE.</span>
-    </h2>
-
-    <p>
-      Your packaging is the first physical impression
-      of your brand. We help you make it count.
-    </p>
-
-    <div class="benefits">
-
-      <div>
-        <span>01</span>
-        <p>CUSTOM<br>DESIGNS</p>
-      </div>
-
-      <div>
-        <span>02</span>
-        <p>QUALITY<br>FINISH</p>
-      </div>
-
-      <div>
-        <span>03</span>
-        <p>BRAND<br>IDENTITY</p>
-      </div>
-
-    </div>
-  </div>
-
-</section>
-
-
-<!-- OUR PROCESS -->
-<section class="process">
-
-  <div class="process-heading">
-    <span class="eyebrow">03 / HOW WE WORK</span>
-
-    <h2>FROM IDEA<br>TO IMPACT.</h2>
-
-    <p>
-      Four simple steps to bring your packaging
-      idea to life.
-    </p>
-  </div>
-
-  <div class="process-grid">
-
-    <div class="process-item">
-      <span>01</span>
-      <h3>DISCUSS</h3>
-      <p>Tell us about your requirements.</p>
-    </div>
-
-    <div class="process-item">
-      <span>02</span>
-      <h3>DESIGN</h3>
-      <p>Choose your design and customisation.</p>
-    </div>
-
-    <div class="process-item">
-      <span>03</span>
-      <h3>PRODUCE</h3>
-      <p>We prepare your packaging order.</p>
-    </div>
-
-    <div class="process-item">
-      <span>04</span>
-      <h3>DELIVER</h3>
-      <p>Your packaging is ready for your brand.</p>
-    </div>
-
-  </div>
-</section>
-
-
-<!-- CONTACT SECTION -->
-<section class="contact" id="contact">
-
-  <div class="contact-content">
-
-    <span class="eyebrow">04 / LET'S COLLABORATE</span>
-
-    <h2>
-      HAVE A<br>
-      PACKAGING<br>
-      <span>IDEA?</span>
-    </h2>
-
-    <p>
-      Let's create packaging that makes
-      your brand impossible to ignore.
-    </p>
-
-    <a routerLink="/request-a-quote" class="light-button">
-      REQUEST A QUOTATION ↗
+      <span class="metric-val">WhatsApp</span>
+      <span class="metric-lbl">{{ site.settings().contact_phone || '+91 9947002288' }}</span>
     </a>
+  </div>
+</div>
 
+<!-- FEATURED OUR SERVICES (Admin-controlled!) -->
+<section class="section-pad services-section" id="services">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">{{ site.settings().services_section_eyebrow }}</span>
+        <h2 class="display-heading section-title">{{ site.settings().services_section_title }}</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-subtitle">{{ site.settings().services_section_subtitle }}</p>
+        <a routerLink="/services" class="text-link">View all services ↗</a>
+      </div>
+    </div>
+
+    @if (site.homeServices().length > 0) {
+      <div class="services-bento">
+        @for (service of site.homeServices(); track service.id; let i = $index) {
+          <article
+            class="service-card"
+            [class.service-card-wide]="service.is_wide_card"
+            appSpotlightCard
+            appScrollReveal="up"
+            [revealDelay]="(i % 3) * 90"
+          >
+            <div class="service-media">
+              @if (service.image_url) {
+                <img [src]="service.image_url" [alt]="service.title" loading="lazy" />
+              } @else {
+                <div class="media-placeholder">{{ service.title }}</div>
+              }
+              <span class="service-index">{{ padIndex(i) }}</span>
+              <span class="service-cat-pill">{{ service.category }}</span>
+            </div>
+
+            <div class="service-body">
+              <div class="service-text">
+                <h3 class="display-heading">{{ service.title }}</h3>
+                <p>{{ service.short_description }}</p>
+              </div>
+              <div class="service-footer">
+                @if (service.cta_link && service.cta_link.startsWith('/fancy-numbers')) {
+                  <a routerLink="/fancy-numbers" class="service-cta">
+                    {{ service.cta_label || 'Browse Numbers' }} <span>↗</span>
+                  </a>
+                } @else {
+                  <a
+                    [href]="serviceQuoteUrl(service.title)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="service-cta"
+                  >
+                    {{ service.cta_label || 'Get Quote' }} <span>↗</span>
+                  </a>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-services surface-card" appScrollReveal="fade">
+        <p>Featured services are being updated. Visit our Services page or manage them from the Admin Panel.</p>
+        <div class="empty-actions">
+          <a routerLink="/services" class="btn-outline-brand">Browse Services</a>
+          <a routerLink="/login" class="btn-primary-brand">Open Admin Login</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- OUR STORY (KOZHIKODE, KERALA) -->
+<section class="section-pad story-section" id="story">
+  <div class="container-shell story-grid">
+    <div class="story-media" appScrollReveal="left">
+      @if (site.settings().story_image_url) {
+        <img [src]="site.settings().story_image_url" [alt]="site.settings().story_title" loading="lazy" />
+      }
+      <div class="story-location-card">
+        <span class="eyebrow">BASED IN</span>
+        <strong>{{ site.settings().story_location }}</strong>
+      </div>
+    </div>
+
+    <div class="story-copy" appScrollReveal="right" [revealDelay]="100">
+      <span class="eyebrow">{{ site.settings().story_eyebrow }}</span>
+      <h2 class="display-heading section-title">{{ site.settings().story_title }}</h2>
+      <p class="story-lead">{{ site.settings().story_subtitle }}</p>
+      <p class="story-para">{{ site.settings().story_body_1 }}</p>
+      <p class="story-para">{{ site.settings().story_body_2 }}</p>
+
+      <div class="story-stats">
+        <div class="story-stat">
+          <span class="stat-num">{{ site.settings().story_stat_1_num }}</span>
+          <span class="stat-label">{{ site.settings().story_stat_1_label }}</span>
+        </div>
+        <div class="story-stat">
+          <span class="stat-num">{{ site.settings().story_stat_2_num }}</span>
+          <span class="stat-label">{{ site.settings().story_stat_2_label }}</span>
+        </div>
+        <div class="story-stat">
+          <span class="stat-num">{{ site.settings().story_stat_3_num }}</span>
+          <span class="stat-label">{{ site.settings().story_stat_3_label }}</span>
+        </div>
+      </div>
+
+      <div class="story-actions">
+        <a routerLink="/about" class="btn-outline-brand">Read Our Full Story ↗</a>
+        <a
+          [href]="site.whatsappUrl('Hi Cratevia! I would like to discuss a project.')"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary-brand"
+        >
+          WhatsApp {{ site.settings().contact_phone || '+91 9947002288' }}
+        </a>
+      </div>
+    </div>
   </div>
 
-  <div class="contact-image">
-    <img
-      src="assets/images/quotation-image.jpg"
-      alt="Cratevia custom packaging"
-    >
-  </div>
+  <!-- ILLUSTRATED CRAFT CHAPTERS -->
+  <div class="container-shell craft-duo">
+    <article class="craft-card surface-card" appSpotlightCard appScrollReveal="up">
+      <div class="craft-illus">
+        <img src="assets/illustrations/story-packaging.png" alt="Paper bags, cloth bags and marketing tags illustration" loading="lazy" />
+      </div>
+      <div class="craft-copy">
+        <span class="eyebrow">PHYSICAL CRAFT</span>
+        <h3 class="display-heading">Paper bags, cloth bags &amp; marketing tags.</h3>
+        <p>Every bag, rigid box, and hanging tag is designed to turn ordinary deliveries into a signature brand moment.</p>
+        <a routerLink="/services" class="service-cta">Explore Packaging <span>↗</span></a>
+      </div>
+    </article>
 
+    <article class="craft-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="110">
+      <div class="craft-illus">
+        <img src="assets/illustrations/story-digital.png" alt="Websites, automation, NFC and fancy numbers illustration" loading="lazy" />
+      </div>
+      <div class="craft-copy">
+        <span class="eyebrow">DIGITAL &amp; NUMBERS</span>
+        <h3 class="display-heading">Websites, automation &amp; VIP mobile numbers.</h3>
+        <p>From sleek websites and smart automations to NFC cards and curated fancy numbers that stick in every mind.</p>
+        <a routerLink="/fancy-numbers" class="service-cta">Browse Live Numbers <span>↗</span></a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- LIVE FANCY MOBILE NUMBERS SPOTLIGHT -->
+<section class="section-pad numbers-section" id="fancy-numbers">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">{{ site.settings().numbers_section_eyebrow }}</span>
+        <h2 class="display-heading section-title">{{ site.settings().numbers_section_title }}</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-subtitle">
+          Live curated inventory with exact pricing — {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' VIP numbers available right now.' : site.settings().numbers_section_subtitle }}
+        </p>
+        <a routerLink="/fancy-numbers" class="text-link">
+          Browse all {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() : '' }} numbers ↗
+        </a>
+      </div>
+    </div>
+
+    @if (site.featuredLiveNumbers().length > 0) {
+      <div class="numbers-grid">
+        @for (item of site.featuredLiveNumbers(); track item.mobile_number; let i = $index) {
+          <article class="number-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="(i % 3) * 80">
+            <div class="number-card-top">
+              <div class="num-tags">
+                @for (tag of item.tags.slice(0, 2); track tag) {
+                  <span class="badge-soft">{{ tag }}</span>
+                }
+                @if (item.tags.length === 0) {
+                  <span class="badge-soft">VIP</span>
+                }
+              </div>
+              <span class="sum-chip">Sum {{ item.digit_sum }}</span>
+            </div>
+            <div class="number-digits">{{ item.number_display }}</div>
+            <div class="number-card-bottom">
+              <span class="number-price">{{ item.price_label }}</span>
+              <a
+                [href]="liveNumberQuoteUrl(item.number_display, item.price_label)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="service-cta"
+              >
+                Reserve on WA <span>↗</span>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-services surface-card" appScrollReveal="fade">
+        <p>{{ site.liveNumbersLoading() ? 'Loading live fancy numbers inventory...' : 'Explore our curated VIP mobile numbers directory.' }}</p>
+        <a routerLink="/fancy-numbers" class="btn-primary-brand">Open Fancy Numbers ↗</a>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- HOW WE WORK -->
+<section class="section-pad process-section">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">{{ site.settings().process_eyebrow }}</span>
+        <h2 class="display-heading section-title">{{ site.settings().process_title }}</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-subtitle">{{ site.settings().process_subtitle }}</p>
+      </div>
+    </div>
+
+    <div class="process-grid">
+      @for (step of site.settings().process_steps; track step.number; let i = $index) {
+        <div class="process-card" appSpotlightCard appScrollReveal="up" [revealDelay]="i * 90">
+          <span class="process-num">{{ step.number }}</span>
+          <h3 class="display-heading">{{ step.title }}</h3>
+          <p>{{ step.description }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- CLIENT TESTIMONIALS (Managed in Admin Panel!) -->
+@if (site.testimonials().length > 0) {
+  <section class="section-pad testimonials-section" id="testimonials">
+    <div class="container-shell">
+      <div class="section-header" appScrollReveal="up">
+        <div>
+          <span class="eyebrow">05 / CLIENT STORIES</span>
+          <h2 class="display-heading section-title">Trusted by growing brands.</h2>
+        </div>
+        <div class="section-header-right">
+          <p class="section-subtitle">Real feedback paired with the exact packaging, website, or VIP number delivered.</p>
+        </div>
+      </div>
+
+      <div class="testimonials-grid">
+        @for (item of site.testimonials(); track item.id; let i = $index) {
+          <article class="testimonial-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="(i % 3) * 90">
+            @if (item.image_url) {
+              <div class="testimonial-media">
+                <img [src]="item.image_url" [alt]="item.product_name || item.client_name" loading="lazy" />
+                @if (item.product_name) {
+                  <span class="testimonial-product-pill">{{ item.product_name }}</span>
+                }
+              </div>
+            }
+            <div class="testimonial-body">
+              <div class="star-row" [attr.aria-label]="item.rating + ' out of 5 stars'">
+                @for (s of [1,2,3,4,5]; track s) {
+                  <span>{{ s <= item.rating ? '★' : '☆' }}</span>
+                }
+              </div>
+              <p class="testimonial-quote">"{{ item.quote }}"</p>
+              <div class="testimonial-author">
+                <strong>{{ item.client_name }}</strong>
+                <span>{{ item.company || item.product_name }}</span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<!-- COLLABORATE CTA -->
+<section class="section-pad cta-section">
+  <div class="container-shell">
+    <div class="cta-card" appSpotlightCard appScrollReveal="scale">
+      <div class="cta-copy">
+        <span class="eyebrow">{{ site.settings().cta_eyebrow }}</span>
+        <h2 class="display-heading cta-title">{{ site.settings().cta_title }}</h2>
+        <p>{{ site.settings().cta_description }}</p>
+        <div class="cta-actions">
+          <a
+            [href]="site.whatsappUrl('Hi Cratevia! I would like to request a quotation.')"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary-brand"
+          >
+            {{ site.settings().cta_button_text }} on WhatsApp ↗
+          </a>
+          <a routerLink="/contact" class="btn-outline-brand">Contact Studio</a>
+        </div>
+      </div>
+      <div class="cta-media">
+        @if (site.settings().cta_image_url) {
+          <img [src]="site.settings().cta_image_url" [alt]="site.settings().brand_name + ' custom work'" loading="lazy" />
+        }
+      </div>
+    </div>
+  </div>
 </section>

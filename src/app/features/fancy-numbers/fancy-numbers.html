@@ -1,0 +1,348 @@
+<section class="page-hero">
+  <div class="container-shell">
+    <div class="hero-top-row">
+      <div>
+        <span class="eyebrow">{{ site.settings().numbers_section_eyebrow }}</span>
+        <h1 class="display-heading page-title">{{ site.settings().numbers_section_title }}</h1>
+        <p class="page-intro">
+          Full live Cratevia Numbers catalog with exact prices —
+          <strong>{{ site.liveNumbersCount() }}</strong> VIP numbers synced right now.
+        </p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-outline-brand btn-sm" (click)="refreshLive()" [disabled]="site.liveNumbersLoading()">
+          {{ site.liveNumbersLoading() ? 'Syncing...' : '↻ Refresh Live' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATIVA NUMBERS FULL FILTER PANEL -->
+    <div class="filter-panel surface-card">
+      <div class="search-row">
+        <div class="search-wrap">
+          <input
+            type="text"
+            inputMode="numeric"
+            class="field-input search-input"
+            placeholder="Search digits (e.g. 9895, 777, 001)"
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value); visibleLimit.set(24)"
+            aria-label="Search mobile numbers"
+          />
+          @if (searchQuery()) {
+            <button type="button" class="clear-x" (click)="searchQuery.set('')" aria-label="Clear search">×</button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn-outline-brand filter-toggle"
+          [class.active-toggle]="drawerOpen() || activeFilterCount() > 0"
+          (click)="drawerOpen.set(!drawerOpen())"
+          [attr.aria-expanded]="drawerOpen()"
+        >
+          Filters {{ activeFilterCount() > 0 ? '(' + activeFilterCount() + ')' : '' }}
+          <span>{{ drawerOpen() ? '▴' : '▾' }}</span>
+        </button>
+
+        @if (hasAnyFilter()) {
+          <button type="button" class="btn-outline-brand btn-sm" (click)="resetFilters()">Reset</button>
+        }
+      </div>
+
+      <!-- Quick scroll strip when collapsed -->
+      @if (!drawerOpen()) {
+        <div class="quick-strip">
+          @for (p of patternOptions.slice(0, 8); track p.key) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="selectedPatterns().includes(p.key)"
+              (click)="togglePattern(p.key)"
+            >
+              {{ p.label }}
+            </button>
+          }
+          <span class="strip-sep" aria-hidden="true"></span>
+          @for (preset of pricePresets.slice(0, 4); track preset.label) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="isPresetActive(preset.min, preset.max)"
+              (click)="applyPreset(preset.min, preset.max)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+      }
+
+      <!-- Full Precision Filter Drawer -->
+      @if (drawerOpen()) {
+        <div class="filter-drawer">
+          <div class="precision-grid">
+            <div class="field-group">
+              <label>Contains all <small>(any position)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="e.g. 95721" [value]="containsAll()" (input)="containsAll.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+            <div class="field-group">
+              <label>Contains any <small>(at least one)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="e.g. 789" [value]="containsAny()" (input)="containsAny.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+            <div class="field-group">
+              <label>Starts with <small>(prefix)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="9895" [value]="startsWith()" (input)="startsWith.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+            <div class="field-group">
+              <label>Ends with <small>(suffix)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="001, 786" [value]="endsWith()" (input)="endsWith.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+            <div class="field-group">
+              <label>Together <small>(exact run)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="777, 000" [value]="together()" (input)="together.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+            <div class="field-group">
+              <label>Exclude <small>(hide digits)</small></label>
+              <input type="text" inputMode="numeric" class="field-input" placeholder="48" [value]="excludeDigits()" (input)="excludeDigits.set(sanitizeDigitsInput($event)); visibleLimit.set(24)" />
+            </div>
+          </div>
+
+          <div class="price-drawer-row">
+            <div class="price-range">
+              <div class="field-group">
+                <label>Min ₹</label>
+                <input type="number" class="field-input" placeholder="0" [value]="minPrice()" (input)="minPrice.set($any($event.target).value); visibleLimit.set(24)" />
+              </div>
+              <div class="field-group">
+                <label>Max ₹</label>
+                <input type="number" class="field-input" placeholder="Any" [value]="maxPrice()" (input)="maxPrice.set($any($event.target).value); visibleLimit.set(24)" />
+              </div>
+            </div>
+
+            <div class="chip-section">
+              <span class="mini-label">Budget Presets</span>
+              <div class="chip-row">
+                @for (preset of pricePresets; track preset.label) {
+                  <button
+                    type="button"
+                    class="filter-pill"
+                    [class.active]="isPresetActive(preset.min, preset.max)"
+                    (click)="applyPreset(preset.min, preset.max)"
+                  >
+                    {{ preset.label }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="chip-section">
+            <span class="mini-label">Patterns</span>
+            <div class="chip-row">
+              @for (p of patternOptions; track p.key) {
+                <button
+                  type="button"
+                  class="filter-pill"
+                  [class.active]="selectedPatterns().includes(p.key)"
+                  [title]="p.hint"
+                  (click)="togglePattern(p.key)"
+                >
+                  {{ p.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="chip-section">
+            <span class="mini-label">Digit Sum (Root 1–9)</span>
+            <div class="chip-row">
+              @for (d of digitSums; track d) {
+                <button
+                  type="button"
+                  class="filter-pill sum-pill"
+                  [class.active]="digitSumFilter() === d"
+                  (click)="toggleDigitSum(d)"
+                >
+                  {{ d }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="drawer-foot">
+            <span class="field-hint">Combine any filters together</span>
+            <button type="button" class="btn-primary-brand btn-sm" (click)="drawerOpen.set(false)">Done</button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- TOOLBAR: COUNT, FORMAT, QUOTE STYLE, SORT, VIEW -->
+    <div class="toolbar-row">
+      <span class="results-count">
+        Showing <strong>{{ displayedNumbers().length }}</strong> of <strong>{{ filteredNumbers().length }}</strong> numbers
+      </span>
+
+      <div class="toolbar-controls">
+        <select class="field-select tool-select" [value]="formatMode()" (change)="formatMode.set($any($event.target).value)" aria-label="Number format">
+          <option value="spaced">98950 77777</option>
+          <option value="plain">9895077777</option>
+          <option value="intl">+91 98950 77777</option>
+        </select>
+
+        <select class="field-select tool-select" [value]="quoteStyle()" (change)="quoteStyle.set($any($event.target).value)" aria-label="Copy quote format">
+          <option value="simple">Copy: Simple</option>
+          <option value="whatsapp">Copy: WhatsApp</option>
+          <option value="compact">Copy: Compact</option>
+        </select>
+
+        <select class="field-select tool-select" [value]="sortMode()" (change)="sortMode.set($any($event.target).value)" aria-label="Sort numbers">
+          <option value="pattern_desc">Sort: Best VIP</option>
+          <option value="price_asc">Price: Low → High</option>
+          <option value="price_desc">Price: High → Low</option>
+          <option value="number_asc">Number: A → Z</option>
+          <option value="number_desc">Number: Z → A</option>
+        </select>
+
+        <div class="view-switch">
+          <button type="button" [class.active]="viewMode() === 'cards'" (click)="viewMode.set('cards')">Cards</button>
+          <button type="button" [class.active]="viewMode() === 'table'" (click)="viewMode.set('table')">Table</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad numbers-body">
+  <div class="container-shell">
+    @if (site.liveNumbersLoading() && site.liveNumbers().length === 0) {
+      <div class="empty-services surface-card"><p>Syncing live Cratevia Numbers with exact prices...</p></div>
+    } @else if (displayedNumbers().length > 0) {
+      @if (viewMode() === 'cards') {
+        <div class="numbers-catalog">
+          @for (item of displayedNumbers(); track item.mobile_number) {
+            <article class="number-card surface-card" [class.is-selected]="isSelected(item.mobile_number)" appScrollReveal="up">
+              <div class="card-top">
+                <div class="tag-list">
+                  @for (tag of item.tags; track tag) {
+                    <span class="badge-soft">{{ tag }}</span>
+                  }
+                  @if (item.tags.length === 0) {
+                    <span class="badge-soft">VIP</span>
+                  }
+                  <span class="sum-chip" [title]="'Total digits: ' + item.total_sum">Sum {{ item.digit_sum }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="sel-btn"
+                  [class.checked]="isSelected(item.mobile_number)"
+                  (click)="toggleSelect(item.mobile_number)"
+                  [attr.aria-label]="'Select ' + item.number_display"
+                >
+                  {{ isSelected(item.mobile_number) ? '✓' : '' }}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="number-value"
+                (click)="copyText('num:' + item.mobile_number, formatNumber(item.mobile_number), formatNumber(item.mobile_number))"
+                title="Click to copy number"
+              >
+                @for (chunk of digitChunks(item.mobile_number); track $index) {
+                  <span [class.hl-edge]="chunk.kind === 'edge'" [class.hl-match]="chunk.kind === 'match'">{{ chunk.text }}</span>
+                }
+              </button>
+
+              <div class="card-bottom">
+                <span class="price-text">{{ item.price_label }}</span>
+                <div class="card-btns">
+                  <button
+                    type="button"
+                    class="btn-outline-brand btn-sm"
+                    (click)="copyText('q:' + item.mobile_number, formatQuote(item), item.number_display)"
+                  >
+                    {{ copiedKey() === 'q:' + item.mobile_number ? 'Copied' : 'Copy' }}
+                  </button>
+                  <a [href]="whatsappReserveUrl(item)" target="_blank" rel="noopener noreferrer" class="btn-wa-sm">WA</a>
+                  <a routerLink="/request-a-quote" [queryParams]="queryParamsFor(item)" class="btn-primary-brand btn-sm">Reserve</a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="table-wrap surface-card">
+          <table class="numbers-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Number</th>
+                <th>Patterns</th>
+                <th>Sum</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of displayedNumbers(); track item.mobile_number) {
+                <tr [class.is-selected-row]="isSelected(item.mobile_number)">
+                  <td>
+                    <button type="button" class="sel-btn" [class.checked]="isSelected(item.mobile_number)" (click)="toggleSelect(item.mobile_number)">
+                      {{ isSelected(item.mobile_number) ? '✓' : '' }}
+                    </button>
+                  </td>
+                  <td class="tbl-num">
+                    @for (chunk of digitChunks(item.mobile_number); track $index) {
+                      <span [class.hl-edge]="chunk.kind === 'edge'" [class.hl-match]="chunk.kind === 'match'">{{ chunk.text }}</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="tag-list">
+                      @for (tag of item.tags; track tag) { <span class="badge-soft">{{ tag }}</span> }
+                    </div>
+                  </td>
+                  <td class="sum-chip">{{ item.digit_sum }}</td>
+                  <td class="tbl-price">{{ item.price_label }}</td>
+                  <td>
+                    <div class="card-btns">
+                      <button type="button" class="btn-outline-brand btn-sm" (click)="copyText('q:' + item.mobile_number, formatQuote(item), item.number_display)">Copy</button>
+                      <a [href]="whatsappReserveUrl(item)" target="_blank" rel="noopener noreferrer" class="btn-wa-sm">WA</a>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (hasMore()) {
+        <div class="load-more-wrap">
+          <button type="button" class="btn-outline-brand" (click)="loadMore()">
+            Load More ({{ filteredNumbers().length - displayedNumbers().length }} remaining)
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="empty-services surface-card">
+        <p>No numbers matched your filters. Try relaxing a filter or ask us to source your pattern.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn-outline-brand" (click)="resetFilters()">Reset All Filters</button>
+          <a routerLink="/request-a-quote" [queryParams]="{ service: 'Fancy Mobile Numbers' }" class="btn-primary-brand">Request Custom Number ↗</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- BULK SELECTION BAR -->
+@if (selectedSet().length > 0) {
+  <div class="bulk-bar">
+    <span><strong>{{ selectedSet().length }}</strong> selected</span>
+    <div class="bulk-actions">
+      <button type="button" class="btn-outline-brand btn-sm" (click)="clearSelection()">Clear</button>
+      <button type="button" class="btn-primary-brand btn-sm" (click)="copyBulkSelected()">Copy All Quotes</button>
+    </div>
+  </div>
+}

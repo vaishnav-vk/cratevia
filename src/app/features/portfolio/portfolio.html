@@ -1,43 +1,49 @@
+<section class="page-hero">
+  <div class="container-shell">
+    <span class="eyebrow">SELECTED WORK</span>
+    <h1 class="display-heading page-title">Crafted with care. Built to stand out.</h1>
+    <p class="page-intro">
+      Packaging runs, retail carry bags, marketing tags, NFC systems, and digital builds
+      delivered from {{ site.settings().story_location }}.
+    </p>
 
-<section class="portfolio-page">
-  <div class="portfolio-heading">
-    <span>04 / SELECTED WORK</span>
-    <span>OUR CREATIVE UNIVERSE ↗</span>
+    <div class="filter-bar">
+      @for (cat of categories(); track cat) {
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="selectedCategory() === cat"
+          (click)="selectCategory(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
   </div>
+</section>
 
-  <h1>LESS ORDINARY.<br><span>MORE ORIGINAL.</span></h1>
-
-  <p class="portfolio-intro">
-    A collection of ideas, experiments and creative
-    projects built to make an impression.
-  </p>
-
-  <div class="filters">
-    @for (category of categories; track category) {
-      <button
-        [class.active]="selectedCategory === category"
-        (click)="selectCategory(category)">
-        {{ category }}
-      </button>
-    }
-  </div>
-
-  <div class="project-grid">
-    @for (project of filteredProjects; track project.name) {
-      <article class="project-card">
-        <div class="project-image">
-          <img [src]="project.image" [alt]="project.name">
-          <span class="project-arrow">↗</span>
-        </div>
-
-        <div class="project-info">
-          <div>
-            <h2>{{ project.name }}</h2>
-            <p>{{ project.type }}</p>
+<section class="section-pad">
+  <div class="container-shell">
+    <div class="project-grid">
+      @for (project of filteredProjects(); track project.id; let i = $index) {
+        <article class="project-card surface-card" appScrollReveal="up" [revealDelay]="(i % 2) * 90">
+          <div class="project-media">
+            @if (project.image_url) {
+              <img [src]="project.image_url" [alt]="project.title" loading="lazy" />
+            }
           </div>
-          <span>{{ project.category }}</span>
-        </div>
-      </article>
-    }
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="badge-soft">{{ project.category }}</span>
+              <span class="project-type">{{ project.project_type }}</span>
+            </div>
+            <h2 class="display-heading">{{ project.title }}</h2>
+            @if (project.description) {
+              <p>{{ project.description }}</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
   </div>
 </section>

@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SiteContentService } from '../../core/services/site-content.service';
+import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
 
 @Component({
-  imports: [],
   selector: 'app-about',
-  styleUrl: './about.css',
+  imports: [RouterLink, ScrollRevealDirective],
   templateUrl: './about.html',
+  styleUrl: './about.css',
 })
-export class About {}
+export class About {
+  readonly site = inject(SiteContentService);
+}
