@@ -48,8 +48,8 @@
 .card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap}
 .price-text{font-size:1.1rem;font-weight:700;color:var(--text)}
 .card-btns{display:flex;gap:6px;align-items:center}
-.btn-wa-sm{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border-radius:var(--radius-pill);background:#1f6b45;color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.04em}
-.btn-wa-sm:hover{background:#175435}
+.btn-wa-sm{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border-radius:var(--radius-pill);background:var(--accent);color:var(--accent-contrast);font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.btn-wa-sm:hover{background:var(--accent-hover)}
 .table-wrap{overflow-x:auto}
 .numbers-table{width:100%;border-collapse:collapse;font-size:.9rem}
 .numbers-table th,.numbers-table td{padding:12px 14px;border-bottom:1px solid var(--border);text-align:left}

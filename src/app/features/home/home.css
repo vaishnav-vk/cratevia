@@ -1,5 +1,5 @@
 .hero{position:relative;padding:72px 0 88px;overflow:hidden}
-.hero-orb{position:absolute;top:-120px;right:-80px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 18%,transparent),transparent 70%);filter:blur(32px);pointer-events:none;animation:subtlePulse 7s ease-in-out infinite}
+.hero-orb{display:none}
 .hero-grid{position:relative;display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
 .hero-stagger-1,.hero-stagger-2,.hero-stagger-3,.hero-stagger-4{opacity:0;animation:heroRise 860ms var(--ease-luxury) forwards}
 .hero-stagger-1{animation-delay:80ms}

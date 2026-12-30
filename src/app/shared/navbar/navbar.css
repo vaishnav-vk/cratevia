@@ -100,15 +100,6 @@
   box-shadow: 0 4px 14px rgba(20, 20, 19, 0.22);
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #2f9e66;
-  box-shadow: 0 0 0 3px rgba(47, 158, 102, 0.25);
-  animation: dotBlink 2s ease-in-out infinite;
-}
-
 .nav-actions {
   display: flex;
   align-items: center;
@@ -159,10 +150,10 @@
 }
 
 .quote-pill:hover {
-  background: #1f6b45;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-contrast);
   transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 8px 22px rgba(31, 107, 69, 0.34);
+  box-shadow: 0 8px 22px rgba(107, 68, 42, 0.28);
 }
 
 .sheen {

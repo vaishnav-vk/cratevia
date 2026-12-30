@@ -180,13 +180,29 @@
 <!-- OUR STORY (KOZHIKODE, KERALA) -->
 <section class="section-pad story-section" id="story">
   <div class="container-shell story-grid">
-    <div class="story-media" appScrollReveal="left">
-      @if (site.settings().story_image_url) {
-        <img [src]="site.settings().story_image_url" [alt]="site.settings().story_title" loading="lazy" />
+    <div class="story-reel-card" appScrollReveal="left">
+      @for (frame of storyFrames; track frame.chapter; let i = $index) {
+        <div class="story-reel-slide" [class.active]="activeStorySlide() === i">
+          <img [src]="frame.image" [alt]="frame.alt" loading="lazy" />
+        </div>
       }
-      <div class="story-location-card">
-        <span class="eyebrow">BASED IN</span>
-        <strong>{{ site.settings().story_location }}</strong>
+      <div class="story-reel-caption">
+        <small>{{ storyFrames[activeStorySlide()].chapter }}</small>
+        <p>{{ storyFrames[activeStorySlide()].caption }}</p>
+        <div class="reel-progress" role="tablist" aria-label="Our story reel">
+          @for (frame of storyFrames; track frame.chapter; let i = $index) {
+            <button
+              type="button"
+              class="reel-bar"
+              [class.done]="i < activeStorySlide()"
+              [class.running]="i === activeStorySlide()"
+              (click)="selectStorySlide(i)"
+              [attr.aria-label]="'View ' + frame.chapter"
+            >
+              <span class="reel-bar-fill"></span>
+            </button>
+          }
+        </div>
       </div>
     </div>
 

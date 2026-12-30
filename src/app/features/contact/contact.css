@@ -4,8 +4,8 @@
 .page-title em{font-style:italic;color:var(--accent)}
 .page-intro{margin-top:16px;max-width:540px;color:var(--text-secondary);font-size:1.02rem}
 .hero-quick-btns{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
-.btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 24px;border-radius:var(--radius-pill);background:#1f6b45;color:#fff;font-size:.86rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:transform var(--transition),background-color var(--transition)}
-.btn-wa:hover{background:#175435;transform:translateY(-2px)}
+.btn-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 24px;border-radius:var(--radius-pill);background:var(--accent);color:var(--accent-contrast);font-size:.86rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:transform var(--transition),background-color var(--transition)}
+.btn-wa:hover{background:var(--accent-hover);transform:translateY(-2px)}
 .contact-illustration{position:relative;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-lg);background:var(--bg-card);aspect-ratio:4/3}
 .contact-illustration img{width:100%;height:100%;object-fit:cover;animation:gentleFloat 6s ease-in-out infinite}
 .floating-badge{position:absolute;left:16px;bottom:16px;padding:7px 14px;border-radius:var(--radius-pill);background:var(--nav-bg);backdrop-filter:blur(10px);border:1px solid var(--border);font-size:.74rem;font-weight:700;color:var(--text)}

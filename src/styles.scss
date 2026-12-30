@@ -640,12 +640,134 @@ body::after {
 }
 
 .pulse-live {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #2f9e66;
-  box-shadow: 0 0 0 4px rgba(47, 158, 102, 0.22);
-  animation: dotBlink 2s ease-in-out infinite;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Handcrafted Living Cartoon Story Film (Ken Burns + gentle float doodles) */
+@keyframes kenBurnsSlow {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.055) translate3d(-1.2%, -0.8%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes doodleSway {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+@keyframes drawLine {
+  0% { stroke-dashoffset: 240; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes storySlideProgress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+.story-reel-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #f4f0e9;
+  box-shadow: var(--shadow-lg);
+  aspect-ratio: 4 / 3;
+}
+
+.story-reel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-reel-slide.active {
+  opacity: 1;
+}
+
+.story-reel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: kenBurnsSlow 11s ease-in-out infinite;
+}
+
+.story-reel-caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(244, 240, 233, 0.92);
+  color: #1c1612;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(107, 68, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.story-reel-caption small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b442a;
+}
+
+.story-reel-caption p {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: #1c1612;
+}
+
+.reel-progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.reel-bar {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(107, 68, 42, 0.18);
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.reel-bar-fill {
+  display: block;
+  height: 100%;
+  background: #6b442a;
+}
+
+.reel-bar.done .reel-bar-fill {
+  width: 100%;
+}
+
+.reel-bar.running .reel-bar-fill {
+  animation: storySlideProgress 4.8s linear forwards;
+}
+
+.doodle-sparkle {
+  animation: doodleSway 4.8s ease-in-out infinite;
+  color: var(--accent);
+}
+
+.doodle-path {
+  stroke-dasharray: 240;
+  animation: drawLine 2.6s var(--ease-luxury) forwards;
 }
 
 @keyframes dotBlink {

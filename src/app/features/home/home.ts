@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteContentService } from '../../core/services/site-content.service';
 import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.directive';
@@ -10,8 +10,53 @@ import { SpotlightCardDirective } from '../../shared/directives/spotlight-card.d
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit, OnDestroy {
   readonly site = inject(SiteContentService);
+  readonly activeStorySlide = signal(0);
+  private slideTimer: ReturnType<typeof setInterval> | null = null;
+
+  readonly storyFrames = [
+    {
+      chapter: 'Kozhikode, Kerala',
+      caption: 'Born out of warmth, craft, and the pride of helping local founders feel unforgettable.',
+      image: 'assets/illustrations/story-kozhikode.png',
+      alt: 'Two Cratevia designers in Kozhikode studio',
+    },
+    {
+      chapter: 'Tangible Craft',
+      caption: 'Paper bags, cloth bags, boxes, and marketing tags that make every hand-off feel special.',
+      image: 'assets/illustrations/story-packaging.png',
+      alt: 'Kraft paper bags, cloth totes and boxes illustration',
+    },
+    {
+      chapter: 'Digital & Numbers',
+      caption: 'Websites, automation, and signature mobile numbers that stay close to your customers.',
+      image: 'assets/illustrations/story-digital.png',
+      alt: 'Laptop, automation and NFC mobile illustration',
+    },
+  ];
+
+  ngOnInit(): void {
+    if (typeof window !== 'undefined') {
+      this.slideTimer = setInterval(() => {
+        this.activeStorySlide.update(i => (i + 1) % this.storyFrames.length);
+      }, 4800);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.slideTimer) clearInterval(this.slideTimer);
+  }
+
+  selectStorySlide(index: number): void {
+    this.activeStorySlide.set(index);
+    if (this.slideTimer) {
+      clearInterval(this.slideTimer);
+      this.slideTimer = setInterval(() => {
+        this.activeStorySlide.update(i => (i + 1) % this.storyFrames.length);
+      }, 4800);
+    }
+  }
 
   readonly marqueeItems = [
     'Paper Bags',

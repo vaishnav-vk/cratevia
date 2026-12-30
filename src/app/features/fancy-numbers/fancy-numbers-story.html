@@ -7,8 +7,8 @@
         Your number is your <em>first handshake.</em>
       </h1>
       <p class="story-lead">
-        Whether it's printed on your kraft shopping bags, displayed on a billboard in Kozhikode,
-        or saved in a friend's phone — the right mobile number builds instant trust before you even say hello.
+        Behind every number is something deeply human — a mother's call on opening day, a customer
+        saving your boutique after one glance at a kraft bag, or a quiet personal memory you carry for life.
       </p>
 
       <div class="hero-btns">
@@ -21,24 +21,44 @@
           rel="noopener noreferrer"
           class="btn-outline-brand"
         >
-          Ask on WhatsApp
+          Talk to Us
         </a>
       </div>
 
       <div class="live-status-pill">
-        <span class="pulse-live" aria-hidden="true"></span>
+        <svg class="doodle-sparkle" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3l1.9 5.9L20 12l-6.1 3.1L12 21l-1.9-5.9L4 12l6.1-3.1L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
         <span>
-          {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' verified numbers synced live with exact INR pricing' : 'Live inventory updated continuously with exact INR pricing' }}
+          {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' handpicked numbers synced live with exact INR pricing' : 'Curated live inventory with exact INR pricing' }}
         </span>
       </div>
     </div>
 
-    <div class="hero-art" appScrollReveal="scale" [revealDelay]="110">
-      <img src="assets/illustrations/story-digital.png" alt="Cratevia VIP mobile numbers and digital identity illustration" />
-      <div class="sample-float surface-card">
-        <span class="badge-soft">MIRROR · VIP</span>
-        <strong class="display-heading">98950 77777</strong>
-        <small>Memorable on every call &amp; card</small>
+    <!-- LIVING ANIMATED CARTOON STORY REEL -->
+    <div class="story-reel-card" appScrollReveal="scale" [revealDelay]="110">
+      @for (frame of storyFrames; track frame.chapter; let i = $index) {
+        <div class="story-reel-slide" [class.active]="activeFrame() === i">
+          <img [src]="frame.image" [alt]="frame.alt" />
+        </div>
+      }
+      <div class="story-reel-caption">
+        <small>{{ storyFrames[activeFrame()].chapter }}</small>
+        <p>{{ storyFrames[activeFrame()].caption }}</p>
+        <div class="reel-progress" role="tablist" aria-label="Story chapters">
+          @for (frame of storyFrames; track frame.chapter; let i = $index) {
+            <button
+              type="button"
+              class="reel-bar"
+              [class.done]="i < activeFrame()"
+              [class.running]="i === activeFrame()"
+              (click)="selectFrame(i)"
+              [attr.aria-label]="'Play ' + frame.chapter"
+            >
+              <span class="reel-bar-fill"></span>
+            </button>
+          }
+        </div>
       </div>
     </div>
   </div>
