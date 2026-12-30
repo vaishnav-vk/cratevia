@@ -3,6 +3,7 @@ import { Service, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   AdminStatus,
+  AdminUserItem,
   EnquiryItem,
   FancyNumber,
   FancyNumberPayload,
@@ -244,6 +245,32 @@ export class AdminAuthService {
   deleteTestimonial(id: number): Promise<void> {
     return firstValueFrom(
       this.http.delete<void>(`/api/admin/testimonials/${id}`, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  // Admin Users
+  listAdmins(): Promise<AdminUserItem[]> {
+    return firstValueFrom(
+      this.http.get<AdminUserItem[]>('/api/admin/users', { withCredentials: true })
+    );
+  }
+
+  createAdmin(username: string, password: string): Promise<AdminUserItem> {
+    return firstValueFrom(
+      this.http.post<AdminUserItem>(
+        '/api/admin/users',
+        { username, password },
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  deleteAdmin(id: number): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/admin/users/${id}`, {
         withCredentials: true,
         headers: this.csrfHeaders(),
       })

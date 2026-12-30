@@ -23,6 +23,8 @@ from models import (
 from schemas import (
     AdminLoginRequest,
     AdminSetupRequest,
+    AdminUserCreateRequest,
+    AdminUserOut,
     EnquiryCreate,
     EnquiryOut,
     EnquiryStatusUpdate,
@@ -355,7 +357,7 @@ def admin_login(
     db: Session = Depends(get_db),
 ):
     check_rate_limit(f"login:{_client_ip(request)}", max_requests=10, window_seconds=300)
-    user = db.query(AdminUser).filter(AdminUser.username == payload.username.strip()).first()
+    user = db.query(AdminUser).filter(AdminUser.username == payload.username.strip().lower()).first()
     if not user or not verify_password(user.password_hash, payload.password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -392,6 +394,82 @@ def admin_logout(
     db.commit()
     response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
     return {"authenticated": False}
+
+
+# ==========================================
+# Admin Users Management Endpoints
+# ==========================================
+
+@app.get("/api/admin/users", response_model=List[AdminUserOut])
+def admin_list_users(auth=Depends(require_admin), db: Session = Depends(get_db)):
+    _, current_user = auth
+    users = db.query(AdminUser).order_by(AdminUser.id.asc()).all()
+    return [
+        AdminUserOut(
+            id=u.id,
+            username=u.username,
+            created_at=u.created_at,
+            is_current=(u.id == current_user.id),
+        )
+        for u in users
+    ]
+
+
+@app.post("/api/admin/users", response_model=AdminUserOut, status_code=201)
+def admin_create_user(
+    payload: AdminUserCreateRequest,
+    auth=Depends(require_admin_csrf),
+    db: Session = Depends(get_db),
+):
+    existing = db.query(AdminUser).filter(AdminUser.username == payload.username).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An admin account with this username already exists.",
+        )
+    # TODO(security): Add leaked-password checking, OAuth/OIDC, and MFA in production.
+    user = AdminUser(
+        username=payload.username,
+        password_hash=hash_password(payload.password),
+        created_at=utc_now_iso(),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return AdminUserOut(
+        id=user.id,
+        username=user.username,
+        created_at=user.created_at,
+        is_current=False,
+    )
+
+
+@app.delete("/api/admin/users/{user_id}")
+def admin_delete_user(
+    user_id: int,
+    auth=Depends(require_admin_csrf),
+    db: Session = Depends(get_db),
+):
+    _, current_user = auth
+    if user_id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot delete the admin account you are currently signed in with.",
+        )
+    total_admins = db.query(AdminUser).count()
+    if total_admins <= 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="At least one admin account must remain.",
+        )
+    target = db.query(AdminUser).filter(AdminUser.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Admin user not found.")
+    # Immediately invalidate all active sessions belonging to the removed admin
+    db.query(AdminSession).filter(AdminSession.user_id == target.id).delete()
+    db.delete(target)
+    db.commit()
+    return {"status": "deleted", "id": user_id}
 
 
 # ==========================================

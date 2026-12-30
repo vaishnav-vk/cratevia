@@ -33,22 +33,49 @@ def validate_hex_color(value: str) -> str:
     return v.upper()
 
 
+USERNAME_RE = re.compile(r"^[A-Za-z0-9@._+-]+$")
+
+
 class AdminSetupRequest(BaseModel):
-    username: str = Field(min_length=3, max_length=64)
+    username: str = Field(min_length=3, max_length=120)
     password: str = Field(min_length=8, max_length=128)
 
     @field_validator("username")
     @classmethod
     def clean_username(cls, v: str) -> str:
-        s = v.strip()
-        if not re.match(r"^[A-Za-z0-9._-]+$", s):
-            raise ValueError("Username may only contain letters, numbers, '.', '_', or '-'.")
+        s = v.strip().lower()
+        if not USERNAME_RE.match(s):
+            raise ValueError("Username may only contain letters, numbers, '@', '.', '_', '+', or '-'.")
         return s
 
 
 class AdminLoginRequest(BaseModel):
-    username: str = Field(min_length=1, max_length=64)
+    username: str = Field(min_length=1, max_length=120)
     password: str = Field(min_length=1, max_length=128)
+
+
+class AdminUserCreateRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=120)
+    # TODO(security): Enforce strong passwords (8+ chars, recommended 12+) and consider
+    # leaked-password checks & MFA for production deployments.
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, v: str) -> str:
+        s = v.strip().lower()
+        if not USERNAME_RE.match(s):
+            raise ValueError("Username must be a valid email or alphanumeric handle.")
+        return s
+
+
+class AdminUserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    created_at: str
+    is_current: bool = False
 
 
 class ProcessStep(BaseModel):

@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
+  AdminUserItem,
   EnquiryItem,
   FancyNumber,
   FancyNumberPayload,
@@ -25,10 +26,19 @@ import { ThemeService } from '../../core/services/theme.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmModal } from '../../shared/confirm-modal/confirm-modal';
 
-type AdminTab = 'overview' | 'services' | 'testimonials' | 'brand' | 'content' | 'portfolio' | 'numbers' | 'enquiries';
+type AdminTab =
+  | 'overview'
+  | 'services'
+  | 'testimonials'
+  | 'brand'
+  | 'content'
+  | 'portfolio'
+  | 'numbers'
+  | 'enquiries'
+  | 'admins';
 
 interface DeleteTarget {
-  kind: 'service' | 'portfolio' | 'number' | 'testimonial' | 'enquiry';
+  kind: 'service' | 'portfolio' | 'number' | 'testimonial' | 'enquiry' | 'admin';
   id: number;
   label: string;
 }
@@ -46,7 +56,7 @@ export class AdminPage implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly builtinImages = BUILTIN_IMAGES;
-  readonly activeTab = signal<AdminTab>('services');
+  readonly activeTab = signal<AdminTab>('overview');
   readonly loadingData = signal(false);
   readonly authSubmitting = signal(false);
   readonly authError = signal('');
@@ -65,6 +75,7 @@ export class AdminPage implements OnInit {
   readonly numbersList = signal<FancyNumber[]>([]);
   readonly testimonialsList = signal<TestimonialItem[]>([]);
   readonly enquiriesList = signal<EnquiryItem[]>([]);
+  readonly adminsList = signal<AdminUserItem[]>([]);
   readonly mediaList = signal<MediaFileItem[]>([]);
   settingsDraft: SiteSettings = structuredClone(DEFAULT_SETTINGS);
 
@@ -75,28 +86,31 @@ export class AdminPage implements OnInit {
   readonly newEnquiriesCount = computed(() =>
     this.enquiriesList().filter(e => e.status === 'new').length
   );
+  readonly adminCount = computed(() => this.adminsList().length);
 
-  // Service modal
+  // Modals
   readonly serviceModalOpen = signal(false);
   readonly editingServiceId = signal<number | null>(null);
   serviceDraft: ServicePayload = this.emptyServiceDraft();
 
-  // Portfolio modal
   readonly portfolioModalOpen = signal(false);
   readonly editingPortfolioId = signal<number | null>(null);
   portfolioDraft: PortfolioPayload = this.emptyPortfolioDraft();
 
-  // Fancy number modal
   readonly numberModalOpen = signal(false);
   readonly editingNumberId = signal<number | null>(null);
   numberDraft: FancyNumberPayload = this.emptyNumberDraft();
 
-  // Testimonial modal
   readonly testimonialModalOpen = signal(false);
   readonly editingTestimonialId = signal<number | null>(null);
   testimonialDraft: TestimonialPayload = this.emptyTestimonialDraft();
 
-  // Delete confirmation modal
+  readonly adminModalOpen = signal(false);
+  newAdminUsername = '';
+  newAdminPassword = '';
+  newAdminConfirm = '';
+  readonly newAdminError = signal('');
+
   readonly deleteTarget = signal<DeleteTarget | null>(null);
 
   async ngOnInit(): Promise<void> {
@@ -125,7 +139,7 @@ export class AdminPage implements OnInit {
       await this.auth.setupAdmin(this.authUsername.trim(), this.authPassword);
       this.authPassword = '';
       this.authPasswordConfirm = '';
-      this.toast.show('Admin account created! Welcome to Studio Admin.');
+      this.toast.show('Admin account created.');
       await this.loadAllAdminData();
     } catch (err: unknown) {
       this.authError.set(this.extractError(err, 'Could not create admin account.'));
@@ -140,7 +154,7 @@ export class AdminPage implements OnInit {
     try {
       await this.auth.login(this.authUsername.trim(), this.authPassword);
       this.authPassword = '';
-      this.toast.show('Signed in successfully.');
+      this.toast.show('Welcome back to Cratevia Studio Admin.');
       await this.loadAllAdminData();
     } catch (err: unknown) {
       this.authError.set(this.extractError(err, 'Invalid username or password.'));
@@ -154,7 +168,9 @@ export class AdminPage implements OnInit {
     this.servicesList.set([]);
     this.portfolioList.set([]);
     this.numbersList.set([]);
+    this.testimonialsList.set([]);
     this.enquiriesList.set([]);
+    this.adminsList.set([]);
     this.mediaList.set([]);
     this.toast.show('Signed out.', 'info');
   }
@@ -162,15 +178,17 @@ export class AdminPage implements OnInit {
   async loadAllAdminData(): Promise<void> {
     this.loadingData.set(true);
     try {
-      const [settings, services, portfolio, numbers, testimonials, enquiries, media] = await Promise.all([
-        this.auth.getSettings(),
-        this.auth.listServices(),
-        this.auth.listPortfolio(),
-        this.auth.listFancyNumbers(),
-        this.auth.listTestimonials(),
-        this.auth.listEnquiries(),
-        this.auth.listMedia(),
-      ]);
+      const [settings, services, portfolio, numbers, testimonials, enquiries, admins, media] =
+        await Promise.all([
+          this.auth.getSettings(),
+          this.auth.listServices(),
+          this.auth.listPortfolio(),
+          this.auth.listFancyNumbers(),
+          this.auth.listTestimonials(),
+          this.auth.listEnquiries(),
+          this.auth.listAdmins(),
+          this.auth.listMedia(),
+        ]);
       this.settingsDraft = structuredClone(settings);
       if (!Array.isArray(this.settingsDraft.process_steps)) {
         this.settingsDraft.process_steps = [];
@@ -180,6 +198,7 @@ export class AdminPage implements OnInit {
       this.numbersList.set(numbers);
       this.testimonialsList.set(testimonials);
       this.enquiriesList.set(enquiries);
+      this.adminsList.set(admins);
       this.mediaList.set(media);
     } catch (err: unknown) {
       this.toast.show(this.extractError(err, 'Failed to load admin data.'), 'error');
@@ -190,6 +209,51 @@ export class AdminPage implements OnInit {
 
   setTab(tab: AdminTab): void {
     this.activeTab.set(tab);
+  }
+
+  // ---- Admins Management ----
+  openNewAdmin(): void {
+    this.newAdminUsername = '';
+    this.newAdminPassword = '';
+    this.newAdminConfirm = '';
+    this.newAdminError.set('');
+    this.adminModalOpen.set(true);
+  }
+
+  async saveNewAdmin(): Promise<void> {
+    this.newAdminError.set('');
+    const username = this.newAdminUsername.trim();
+    if (!username || username.length < 3) {
+      this.newAdminError.set('Please enter a valid email or username (min 3 characters).');
+      return;
+    }
+    if (this.newAdminPassword.length < 8) {
+      this.newAdminError.set('Password must be at least 8 characters long.');
+      return;
+    }
+    if (this.newAdminPassword !== this.newAdminConfirm) {
+      this.newAdminError.set('Passwords do not match.');
+      return;
+    }
+    this.saving.set(true);
+    try {
+      await this.auth.createAdmin(username, this.newAdminPassword);
+      this.newAdminPassword = '';
+      this.newAdminConfirm = '';
+      this.adminModalOpen.set(false);
+      this.adminsList.set(await this.auth.listAdmins());
+      this.toast.show(`Admin "${username}" created.`);
+    } catch (err: unknown) {
+      this.newAdminError.set(this.extractError(err, 'Could not create admin account.'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  formatDate(iso: string): string {
+    if (!iso) return 'Active';
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? 'Active' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   // ---- Services Management ----
@@ -217,10 +281,6 @@ export class AdminPage implements OnInit {
       is_active: item.is_active,
     };
     this.serviceModalOpen.set(true);
-  }
-
-  closeServiceModal(): void {
-    this.serviceModalOpen.set(false);
   }
 
   async saveService(): Promise<void> {
@@ -281,9 +341,8 @@ export class AdminPage implements OnInit {
     const target = index + delta;
     if (target < 0 || target >= list.length) return;
     [list[index], list[target]] = [list[target], list[index]];
-    const ids = list.map(s => s.id);
     try {
-      const reordered = await this.auth.reorderServices(ids);
+      const reordered = await this.auth.reorderServices(list.map(s => s.id));
       this.servicesList.set(reordered);
       await this.site.loadSite();
       this.toast.show('Display order saved.');
@@ -292,14 +351,63 @@ export class AdminPage implements OnInit {
     }
   }
 
-  // ---- Site Settings (Brand, Logos, Theme, Story, Home Copy) ----
+  // ---- Testimonials ----
+  openNewTestimonial(): void {
+    this.editingTestimonialId.set(null);
+    this.testimonialDraft = this.emptyTestimonialDraft();
+    this.testimonialDraft.display_order = this.testimonialsList().length;
+    this.testimonialModalOpen.set(true);
+  }
+
+  openEditTestimonial(item: TestimonialItem): void {
+    this.editingTestimonialId.set(item.id);
+    this.testimonialDraft = {
+      client_name: item.client_name,
+      company: item.company,
+      product_name: item.product_name,
+      quote: item.quote,
+      rating: item.rating,
+      image_url: item.image_url,
+      is_featured_on_home: item.is_featured_on_home,
+      display_order: item.display_order,
+      is_active: item.is_active,
+    };
+    this.testimonialModalOpen.set(true);
+  }
+
+  async saveTestimonial(): Promise<void> {
+    if (!this.testimonialDraft.client_name.trim() || !this.testimonialDraft.quote.trim()) {
+      this.toast.show('Client name and review quote are required.', 'error');
+      return;
+    }
+    this.saving.set(true);
+    try {
+      const id = this.editingTestimonialId();
+      if (id === null) {
+        await this.auth.createTestimonial(this.testimonialDraft);
+        this.toast.show('Testimonial added.');
+      } else {
+        await this.auth.updateTestimonial(id, this.testimonialDraft);
+        this.toast.show('Testimonial updated.');
+      }
+      this.testimonialModalOpen.set(false);
+      this.testimonialsList.set(await this.auth.listTestimonials());
+      await this.site.loadSite();
+    } catch (err: unknown) {
+      this.toast.show(this.extractError(err, 'Could not save testimonial.'), 'error');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  // ---- Settings ----
   async saveSettings(): Promise<void> {
     this.saving.set(true);
     try {
       const saved = await this.auth.updateSettings(this.settingsDraft);
       this.settingsDraft = structuredClone(saved);
       await this.site.loadSite();
-      this.toast.show('Site settings saved & published!');
+      this.toast.show('Site settings saved & published.');
     } catch (err: unknown) {
       this.toast.show(this.extractError(err, 'Could not save settings.'), 'error');
     } finally {
@@ -309,9 +417,9 @@ export class AdminPage implements OnInit {
 
   resetThemeColors(): void {
     this.settingsDraft.accent_color = '#6B442A';
-    this.settingsDraft.accent_hover_color = '#8C5A37';
-    this.settingsDraft.light_bg_color = '#FAF6F0';
-    this.settingsDraft.dark_bg_color = '#16110E';
+    this.settingsDraft.accent_hover_color = '#8A5B3B';
+    this.settingsDraft.light_bg_color = '#F4F0E9';
+    this.settingsDraft.dark_bg_color = '#121211';
     this.theme.applyBrandColors(this.settingsDraft);
   }
 
@@ -423,55 +531,6 @@ export class AdminPage implements OnInit {
     }
   }
 
-  // ---- Testimonials ----
-  openNewTestimonial(): void {
-    this.editingTestimonialId.set(null);
-    this.testimonialDraft = this.emptyTestimonialDraft();
-    this.testimonialDraft.display_order = this.testimonialsList().length;
-    this.testimonialModalOpen.set(true);
-  }
-
-  openEditTestimonial(item: TestimonialItem): void {
-    this.editingTestimonialId.set(item.id);
-    this.testimonialDraft = {
-      client_name: item.client_name,
-      company: item.company,
-      product_name: item.product_name,
-      quote: item.quote,
-      rating: item.rating,
-      image_url: item.image_url,
-      is_featured_on_home: item.is_featured_on_home,
-      display_order: item.display_order,
-      is_active: item.is_active,
-    };
-    this.testimonialModalOpen.set(true);
-  }
-
-  async saveTestimonial(): Promise<void> {
-    if (!this.testimonialDraft.client_name.trim() || !this.testimonialDraft.quote.trim()) {
-      this.toast.show('Client name and review quote are required.', 'error');
-      return;
-    }
-    this.saving.set(true);
-    try {
-      const id = this.editingTestimonialId();
-      if (id === null) {
-        await this.auth.createTestimonial(this.testimonialDraft);
-        this.toast.show('Testimonial added.');
-      } else {
-        await this.auth.updateTestimonial(id, this.testimonialDraft);
-        this.toast.show('Testimonial updated.');
-      }
-      this.testimonialModalOpen.set(false);
-      this.testimonialsList.set(await this.auth.listTestimonials());
-      await this.site.loadSite();
-    } catch (err: unknown) {
-      this.toast.show(this.extractError(err, 'Could not save testimonial.'), 'error');
-    } finally {
-      this.saving.set(false);
-    }
-  }
-
   // ---- Enquiries ----
   async updateEnquiryStatus(item: EnquiryItem, event: Event): Promise<void> {
     const status = (event.target as HTMLSelectElement).value as 'new' | 'contacted' | 'closed';
@@ -488,11 +547,10 @@ export class AdminPage implements OnInit {
     if (!this.maskEmails()) return email;
     const [local, domain] = email.split('@');
     if (!domain) return '***';
-    const prefix = local.slice(0, 2);
-    return `${prefix}***@${domain}`;
+    return `${local.slice(0, 2)}***@${domain}`;
   }
 
-  // ---- Image Upload Helper ----
+  // ---- Image Upload ----
   async onUploadFile(
     event: Event,
     targetField:
@@ -522,7 +580,7 @@ export class AdminPage implements OnInit {
         this.settingsDraft[targetField] = uploaded.url;
       }
       this.mediaList.set(await this.auth.listMedia());
-      this.toast.show('Image uploaded! Click Save to publish.');
+      this.toast.show('Image uploaded. Click Save to publish.');
     } catch (err: unknown) {
       this.toast.show(this.extractError(err, 'Image upload failed (PNG/JPG/WebP, max 5 MB).'), 'error');
     } finally {
@@ -553,6 +611,9 @@ export class AdminPage implements OnInit {
       } else if (target.kind === 'testimonial') {
         await this.auth.deleteTestimonial(target.id);
         this.testimonialsList.set(await this.auth.listTestimonials());
+      } else if (target.kind === 'admin') {
+        await this.auth.deleteAdmin(target.id);
+        this.adminsList.set(await this.auth.listAdmins());
       } else {
         await this.auth.deleteEnquiry(target.id);
         this.enquiriesList.set(await this.auth.listEnquiries());
@@ -572,7 +633,7 @@ export class AdminPage implements OnInit {
       short_description: '',
       full_description: '',
       image_url: 'assets/images/paper-bags.jpg',
-      cta_label: 'Request Quote',
+      cta_label: 'Get Quote',
       cta_link: '/request-a-quote',
       display_order: 0,
       is_featured_on_home: true,
@@ -593,6 +654,18 @@ export class AdminPage implements OnInit {
     };
   }
 
+  private emptyNumberDraft(): FancyNumberPayload {
+    return {
+      number_display: '',
+      category: 'VIP',
+      price_label: 'Enquire for price',
+      status: 'available',
+      notes: '',
+      is_featured: true,
+      display_order: 0,
+    };
+  }
+
   private emptyTestimonialDraft(): TestimonialPayload {
     return {
       client_name: '',
@@ -604,18 +677,6 @@ export class AdminPage implements OnInit {
       is_featured_on_home: true,
       display_order: 0,
       is_active: true,
-    };
-  }
-
-  private emptyNumberDraft(): FancyNumberPayload {
-    return {
-      number_display: '',
-      category: 'VIP',
-      price_label: 'Enquire for price',
-      status: 'available',
-      notes: '',
-      is_featured: true,
-      display_order: 0,
     };
   }
 

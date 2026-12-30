@@ -186,3 +186,10 @@ export interface AdminStatus {
   username?: string;
   csrf_token?: string;
 }
+
+export interface AdminUserItem {
+  id: number;
+  username: string;
+  created_at: string;
+  is_current: boolean;
+}

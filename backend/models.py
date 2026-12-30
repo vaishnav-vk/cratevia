@@ -11,7 +11,7 @@ class AdminUser(Base):
     __tablename__ = "admin_users"
 
     id = Column(Integer, primary_key=True, index=True)
-    username = Column(String(64), unique=True, nullable=False, index=True)
+    username = Column(String(120), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     created_at = Column(String(40), nullable=False, default=utc_now_iso)
 
