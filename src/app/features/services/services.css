@@ -249,6 +249,39 @@
   line-height: 1.35;
 }
 
+.work-section {
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.work-header {
+  margin-bottom: 32px;
+}
+
+.work-title {
+  margin-top: 10px;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  max-width: 720px;
+}
+
+.work-meta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.work-type {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.catalog-body h3 {
+  font-size: 1.55rem;
+}
+
 @media (max-width: 820px) {
   .services-catalog,
   .wm-tiers {

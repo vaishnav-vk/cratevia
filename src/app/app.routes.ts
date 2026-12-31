@@ -15,7 +15,8 @@ export const routes: Routes = [
   },
   {
     path: 'our-work',
-    loadComponent: () => import('./features/portfolio/portfolio').then(m => m.Portfolio),
+    redirectTo: 'services',
+    pathMatch: 'full',
   },
   {
     path: 'fancy-numbers',

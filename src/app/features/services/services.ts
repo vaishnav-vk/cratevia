@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
   ClothBagEstimateResponse,
@@ -19,10 +19,22 @@ type BagModalKind = 'paper' | 'cloth' | 'courier';
   templateUrl: './services.html',
   styleUrl: './services.css',
 })
-export class Services {
+export class Services implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
   readonly site = inject(SiteContentService);
   readonly selectedCategory = signal('All');
+  readonly selectedWorkCategory = signal('All');
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      const q = (params.get('quote') || '').toLowerCase();
+      if (q === 'paper' || q === 'paper-bags') this.openBagModal('paper', 'Paper Bags');
+      else if (q === 'cloth' || q === 'cloth-bags') this.openBagModal('cloth', 'Cloth Bags');
+      else if (q === 'courier' || q === 'courier-bags') this.openBagModal('courier', 'Courier Bags');
+      else if (q === 'website' || q === 'websites') this.openWebsiteModal();
+    });
+  }
 
   // Bag quote popup state (Paper Bags / Cloth Bags / Courier Bags)
   readonly bagModalKind = signal<BagModalKind | null>(null);
@@ -146,6 +158,24 @@ export class Services {
 
   selectCategory(cat: string): void {
     this.selectedCategory.set(cat);
+  }
+
+  readonly workCategories = computed(() => {
+    const cats = new Set<string>(['All']);
+    for (const item of this.site.portfolio()) {
+      if (item.category) cats.add(item.category);
+    }
+    return Array.from(cats);
+  });
+
+  readonly filteredProjects = computed(() => {
+    const cat = this.selectedWorkCategory();
+    if (cat === 'All') return this.site.portfolio();
+    return this.site.portfolio().filter(p => p.category === cat);
+  });
+
+  selectWorkCategory(cat: string): void {
+    this.selectedWorkCategory.set(cat);
   }
 
   bagKindFor(service: ServiceItem): BagModalKind | null {

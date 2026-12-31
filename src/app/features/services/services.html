@@ -1,10 +1,10 @@
 <section class="page-hero">
   <div class="container-shell">
-    <span class="eyebrow">OUR SERVICES</span>
+    <span class="eyebrow">SERVICES &amp; WORK</span>
     <h1 class="display-heading page-title">Built to elevate every touchpoint.</h1>
     <p class="page-intro">
-      From paper bags, cloth bags, boxes, and marketing tags to modern websites,
-      automation, and fancy mobile numbers — tailored in {{ site.settings().story_location }}.
+      Custom paper bags, cloth bags, boxes, courier mailers, marketing tags, modern websites,
+      automation, and fancy mobile numbers — explore our services and selected work below.
     </p>
 
     <div class="filter-bar" role="tablist" aria-label="Filter services by category">
@@ -83,6 +83,59 @@
     </div>
   </div>
 </section>
+
+@if (site.portfolio().length > 0) {
+  <section class="section-pad work-section" id="work">
+    <div class="container-shell">
+      <div class="work-header" appScrollReveal="up">
+        <span class="eyebrow">SELECTED WORK</span>
+        <h2 class="display-heading work-title">Crafted with care. Built to stand out.</h2>
+        <p class="page-intro">
+          Recent packaging runs, retail carry bags, marketing tags, NFC systems, and digital builds.
+        </p>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter work by category">
+          @for (cat of workCategories(); track cat) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="selectedWorkCategory() === cat"
+              (click)="selectWorkCategory(cat)"
+            >
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="services-catalog">
+        @for (project of filteredProjects(); track project.id; let i = $index) {
+          <article class="catalog-card surface-card" appScrollReveal="up" [revealDelay]="(i % 2) * 80">
+            <div class="catalog-media">
+              @if (project.image_url) {
+                <img [src]="project.image_url" [alt]="project.title" loading="lazy" />
+              } @else {
+                <div class="media-fallback">{{ project.title }}</div>
+              }
+            </div>
+            <div class="catalog-body">
+              <div class="work-meta">
+                <span class="badge-soft">{{ project.category }}</span>
+                @if (project.project_type) {
+                  <span class="work-type">{{ project.project_type }}</span>
+                }
+              </div>
+              <h3 class="display-heading">{{ project.title }}</h3>
+              @if (project.description) {
+                <p class="catalog-desc">{{ project.description }}</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
 
 <!-- BAG QUOTE MODAL (Paper Bags / Cloth Bags / Courier Bags) -->
 @if (bagModalKind()) {

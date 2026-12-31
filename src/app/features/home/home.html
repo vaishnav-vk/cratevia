@@ -148,6 +148,10 @@
                   <a routerLink="/fancy-numbers" class="service-cta">
                     {{ service.cta_label || 'Browse Numbers' }} <span>↗</span>
                   </a>
+                } @else if (serviceQuoteParam(service.title, service.slug); as qParam) {
+                  <a routerLink="/services" [queryParams]="{ quote: qParam }" class="service-cta">
+                    {{ service.cta_label || 'Get Quote' }} <span>↗</span>
+                  </a>
                 } @else {
                   <a
                     [href]="serviceQuoteUrl(service.title)"

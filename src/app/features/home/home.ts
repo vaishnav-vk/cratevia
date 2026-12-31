@@ -70,6 +70,15 @@ export class Home implements OnInit, OnDestroy {
     'Fancy Mobile Numbers',
   ];
 
+  serviceQuoteParam(title: string, slug = ''): string | null {
+    const text = `${title} ${slug}`.toLowerCase();
+    if (text.includes('paper bag') || text.includes('paper-bag')) return 'paper-bags';
+    if (text.includes('cloth bag') || text.includes('cloth-bag')) return 'cloth-bags';
+    if (text.includes('courier bag') || text.includes('courier-bag')) return 'courier-bags';
+    if (text.includes('website')) return 'website';
+    return null;
+  }
+
   serviceQuoteUrl(title: string): string {
     return this.site.whatsappUrl(`Hi Cratevia! I would like to get a quote for: ${title}.`);
   }
