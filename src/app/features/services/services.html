@@ -48,6 +48,24 @@
                 <a routerLink="/fancy-numbers" class="btn-primary-brand">
                   {{ service.cta_label || 'Browse Numbers' }} ↗
                 </a>
+              } @else if (bagKindFor(service); as bKind) {
+                <button type="button" class="btn-primary-brand" (click)="openBagModal(bKind, service.title)">
+                  {{ service.cta_label || 'Get Quote' }} ↗
+                </button>
+              } @else if (isWebsiteAutomation(service)) {
+                <div class="dual-cta">
+                  <button type="button" class="btn-primary-brand" (click)="openWebsiteModal()">
+                    Customize Website
+                  </button>
+                  <a
+                    [href]="site.whatsappUrl('Hi Cratevia! I would like to discuss Automation services.')"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-outline-brand"
+                  >
+                    Automation on WA ↗
+                  </a>
+                </div>
               } @else {
                 <a
                   [href]="site.whatsappUrl('Hi Cratevia! I would like to get a quote for: ' + service.title + '.')"
@@ -66,96 +84,151 @@
   </div>
 </section>
 
-<!-- WEBSITE PACKAGES & TRANSPARENT PRICING -->
-<section class="section-pad web-pricing-section" id="website-pricing">
-  <div class="container-shell">
-    <div class="wp-head" appScrollReveal="up">
-      <span class="eyebrow">WEBSITE DEVELOPMENT · TRANSPARENT PRICING</span>
-      <h2 class="display-heading">Choose your website plan.</h2>
-      <p class="wp-sub">
-        All prices exclude domain registration. Static websites include free hosting; dynamic websites include additional hosting based on backend and API usage.
-      </p>
-    </div>
+<!-- BAG QUOTE MODAL (Paper Bags / Cloth Bags / Courier Bags) -->
+@if (bagModalKind()) {
+  <div class="modal-backdrop" (click)="closeBagModal()">
+    <div class="editor-modal surface-card svc-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="svc-m-head">
+        <div>
+          <span class="eyebrow">QUICK QUOTE</span>
+          <h2 class="display-heading">{{ bagTitle() }}</h2>
+        </div>
+        <button type="button" class="svc-close" (click)="closeBagModal()" aria-label="Close">×</button>
+      </div>
 
-    <div class="wp-grid">
-      @for (pkg of webPackages; track pkg.key; let i = $index) {
-        <article
-          class="wp-card surface-card"
-          [class.wp-featured]="pkg.key === 'dynamic_single'"
-          appScrollReveal="up"
-          [revealDelay]="i * 70"
-        >
-          <span class="badge-soft">{{ pkg.badge }}</span>
-          <h3 class="display-heading">{{ pkg.title }}</h3>
-          <div class="wp-price">
-            <strong>{{ formatInr(pkg.price) }}{{ pkg.suffix }}</strong>
-            <small>starting price</small>
-          </div>
-          <p class="wp-desc">{{ pkg.subtitle }}</p>
-          <ul class="wp-list">
-            @for (feat of pkg.features; track feat) {
-              <li>{{ feat }}</li>
-            }
-          </ul>
-          <a
-            [href]="site.whatsappUrl('Hi Cratevia! I would like to book the ' + pkg.title + ' package starting at ' + formatInr(pkg.price) + pkg.suffix + '.')"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary-brand wp-cta"
-          >
-            Get Quote on WhatsApp ↗
-          </a>
-        </article>
+      <div class="field-group">
+        <label for="bm-size">Size</label>
+        <select id="bm-size" class="field-select" [ngModel]="bagSize()" (ngModelChange)="onBagSizeChange($event)">
+          @for (sz of activeBagSizes(); track sz) {
+            <option [value]="sz">{{ sz }}</option>
+          }
+        </select>
+      </div>
+
+      @if (bagSize() === 'Custom size') {
+        <div class="field-group">
+          <label for="bm-csize">Enter Custom Size (W × H × Gusset)</label>
+          <input id="bm-csize" class="field-input" [ngModel]="bagCustomSize()" (ngModelChange)="bagCustomSize.set($event)" placeholder="e.g. 12 × 14 × 4 inch" />
+        </div>
       }
-    </div>
 
-    <!-- QUICK CUSTOMER ESTIMATOR -->
-    <div class="wp-estimator surface-card" appScrollReveal="up">
-      <div class="wp-est-left">
-        <span class="eyebrow">QUICK ESTIMATE</span>
-        <h3 class="display-heading">Estimate your website cost</h3>
-        <div class="wp-est-tabs">
-          @for (pkg of webPackages; track pkg.key) {
-            <button
-              type="button"
-              class="filter-pill"
-              [class.active]="calcTier() === pkg.key"
-              (click)="selectWebTier(pkg.key)"
-            >
-              {{ pkg.title }}
+      <div class="field-group">
+        <label for="bm-qty">Expected Quantity (pieces, min. {{ activeMinQty() }})</label>
+        <div class="qty-chips">
+          @for (q of activeQtyPresets(); track q) {
+            <button type="button" class="filter-pill" [class.active]="bagQty() === q" (click)="onBagQtyChange(q)">
+              {{ q.toLocaleString('en-IN') }}
             </button>
           }
         </div>
-        <div class="field-group wp-pages-in">
-          <label for="cust-wp-pages">
-            {{ calcTier() === 'static' ? 'Total static pages (4 included, +₹250/extra page)' : 'Additional static pages (+₹250/page)' }}
-          </label>
-          <input
-            id="cust-wp-pages"
-            type="number"
-            [min]="calcTier() === 'static' ? 4 : 0"
-            class="field-input"
-            [ngModel]="calcPages()"
-            (ngModelChange)="calcPages.set(+$event)"
-          />
+        <input id="bm-qty" type="number" [min]="activeMinQty()" class="field-input" [ngModel]="bagQty()" (ngModelChange)="onBagQtyChange($event)" />
+      </div>
+
+      @if (bagModalKind() !== 'courier') {
+        <div class="field-group">
+          <label>Printing</label>
+          <div class="qty-chips">
+            <button type="button" class="filter-pill" [class.active]="bagPrint() === 'none'" (click)="onBagPrintChange('none')">Plain (No print)</button>
+            <button type="button" class="filter-pill" [class.active]="bagPrint() === 'single'" (click)="onBagPrintChange('single')">Single colour</button>
+            @if (bagModalKind() === 'cloth') {
+              <button type="button" class="filter-pill" [class.active]="bagPrint() === 'multi'" (click)="onBagPrintChange('multi')">Multi colour</button>
+            }
+          </div>
         </div>
-        @if (calcTier() !== 'static') {
-          <p class="wp-note">Dynamic pages &amp; custom backend features are quoted based on scope. Hosting charges apply based on usage.</p>
+      }
+
+      <div class="est-strip">
+        <div>
+          <small>{{ bagEstimateTotal() !== null ? 'Estimated Amount' : 'Quote Summary' }}</small>
+          <strong class="display-heading">
+            @if (bagEstimating()) {
+              Calculating…
+            } @else if (bagEstimateTotal() !== null) {
+              {{ formatInr(bagEstimateTotal()!) }}
+            } @else {
+              {{ bagQty().toLocaleString('en-IN') }} pcs
+            }
+          </strong>
+        </div>
+        @if (bagEstimateNote()) {
+          <span class="est-note">{{ bagEstimateNote() }}</span>
         }
       </div>
 
-      <div class="wp-est-right">
-        <small>{{ calcTier() === 'static' ? 'Estimated Total (Free Hosting)' : 'Estimated Starting Price' }}</small>
-        <strong class="display-heading">{{ formatInr(calcTotal()) }}{{ calcActivePkg().suffix }}</strong>
-        <a
-          [href]="site.whatsappUrl(calcWaMessage())"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-primary-brand"
-        >
-          Send Estimate on WhatsApp ↗
-        </a>
-      </div>
+      <button
+        type="button"
+        class="btn-primary-brand modal-cta"
+        [disabled]="bagQty() < 1"
+        (click)="sendBagQuoteOnWhatsapp()"
+      >
+        Send Quote on WhatsApp ↗
+      </button>
     </div>
   </div>
-</section>
+}
+
+<!-- WEBSITE CUSTOMIZER MODAL (opened from Website Works & Automation card) -->
+@if (websiteModalOpen()) {
+  <div class="modal-backdrop" (click)="closeWebsiteModal()">
+    <div class="editor-modal surface-card svc-modal svc-modal-wide" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="svc-m-head">
+        <div>
+          <span class="eyebrow">CUSTOMIZE YOUR WEBSITE</span>
+          <h2 class="display-heading">Website Plans &amp; Page Estimator</h2>
+        </div>
+        <button type="button" class="svc-close" (click)="closeWebsiteModal()" aria-label="Close">×</button>
+      </div>
+
+      <div class="wm-tiers">
+        @for (pkg of webPackages; track pkg.key) {
+          <button
+            type="button"
+            class="wm-tier"
+            [class.active]="calcTier() === pkg.key"
+            (click)="selectWebTier(pkg.key)"
+          >
+            <span class="badge-soft">{{ pkg.badge }}</span>
+            <strong class="wm-title">{{ pkg.title }}</strong>
+            <span class="wm-price display-heading">{{ formatInr(pkg.price) }}{{ pkg.suffix }}</span>
+            <small>{{ pkg.subtitle }}</small>
+          </button>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="wm-pages">
+          {{ calcTier() === 'static' ? 'Total static pages (4 included, +₹250 per extra page)' : 'Additional static pages (+₹250 per page)' }}
+        </label>
+        <input
+          id="wm-pages"
+          type="number"
+          [min]="calcTier() === 'static' ? 4 : 0"
+          class="field-input"
+          [ngModel]="calcPages()"
+          (ngModelChange)="calcPages.set(+$event)"
+        />
+        @if (calcTier() !== 'static') {
+          <p class="est-note">Dynamic pages &amp; custom backend/API calls are quoted by scope. Additional hosting charges apply based on usage.</p>
+        }
+      </div>
+
+      <div class="est-strip">
+        <div>
+          <small>{{ calcTier() === 'static' ? 'Estimated Total (Free Hosting)' : 'Estimated Starting Price' }}</small>
+          <strong class="display-heading">{{ formatInr(calcTotal()) }}{{ calcActivePkg().suffix }}</strong>
+        </div>
+        <span class="est-note">Domain excluded</span>
+      </div>
+
+      <a
+        [href]="site.whatsappUrl(calcWaMessage())"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-primary-brand modal-cta"
+        (click)="closeWebsiteModal()"
+      >
+        Send Website Quote on WhatsApp ↗
+      </a>
+    </div>
+  </div>
+}

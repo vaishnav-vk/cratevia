@@ -202,6 +202,49 @@ def _client_ip(request: Request) -> str:
 
 
 # ==========================================
+# Public Selling-Price-Only Bag Estimates
+# (Rate-limited; NEVER returns vendor rates or markup!)
+# ==========================================
+
+@app.post("/api/public/paper-bag-estimate")
+def public_paper_bag_estimate(
+    payload: PaperBagEstimateRequest,
+    request: Request,
+):
+    check_rate_limit(f"pub_pb:{_client_ip(request)}", max_requests=40, window_seconds=60)
+    return calculate_estimate(
+        size=payload.size,
+        qty=payload.qty,
+        gold=payload.gold,
+        color_print=payload.color_print,
+        buffer_per_bag=payload.buffer_per_bag,
+        unit=payload.unit,
+        width=payload.width,
+        height=payload.height,
+        gusset=payload.gusset,
+        selected_index=payload.selected_index,
+    )
+
+
+@app.post("/api/public/cloth-bag-estimate")
+def public_cloth_bag_estimate(
+    payload: ClothBagEstimateRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    check_rate_limit(f"pub_cb:{_client_ip(request)}", max_requests=40, window_seconds=60)
+    return calculate_cloth_estimate(
+        size=payload.size,
+        qty=payload.qty,
+        variant_index=payload.variant_index,
+        print_type=payload.print_type,
+        sides=payload.sides,
+        markup_per_bag=_get_cloth_markup(db),
+        buffer_per_bag=0.0,
+    )
+
+
+# ==========================================
 # Public Endpoints
 # ==========================================
 
