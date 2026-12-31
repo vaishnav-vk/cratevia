@@ -1024,3 +1024,313 @@ body::after {
     padding: 68px 0;
   }
 }
+
+/* ==========================================
+   MOBILE OPTIMIZATION — ADMIN CMS & CALCULATORS
+   ========================================== */
+@media (max-width: 860px) {
+  .cms-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  .cms-shell .cms-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    height: auto !important;
+    width: 100% !important;
+    padding: 10px 12px 9px !important;
+    gap: 8px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+    background: color-mix(in srgb, var(--bg-elevated) 96%, transparent) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: visible !important;
+  }
+
+  .cms-shell .cms-brand {
+    padding: 0 2px !important;
+    gap: 8px !important;
+  }
+  .cms-shell .cms-brand strong {
+    font-size: 1.08rem !important;
+    line-height: 1.1 !important;
+  }
+  .cms-shell .side-mono {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .cms-shell .side-user {
+    max-width: 210px !important;
+    font-size: 0.7rem !important;
+  }
+  .cms-shell .cms-brand .badge-soft {
+    margin-top: 2px !important;
+    font-size: 0.62rem !important;
+    padding: 2px 7px !important;
+  }
+
+  .cms-shell .nav-group-label {
+    display: none !important;
+  }
+
+  .cms-shell .cms-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px !important;
+    padding: 2px 2px 4px !important;
+    scrollbar-width: none;
+  }
+  .cms-shell .cms-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .cms-shell .cms-nav button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    padding: 7px 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--border-strong) !important;
+    background: var(--bg-card) !important;
+    font-size: 0.76rem !important;
+    gap: 6px !important;
+  }
+  .cms-shell .cms-nav button.active {
+    background: var(--text) !important;
+    border-color: var(--text) !important;
+    color: var(--bg) !important;
+  }
+
+  .cms-shell .cms-foot {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  .cms-shell .cms-foot .full {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-height: 32px !important;
+    padding: 4px 8px !important;
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+
+  .cms-shell .cms-main {
+    padding: 14px 12px 56px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .cms-shell .website-subnav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px !important;
+    padding: 6px !important;
+    margin-bottom: 14px !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+    scrollbar-width: none;
+  }
+  .cms-shell .website-subnav::-webkit-scrollbar {
+    display: none;
+  }
+  .cms-shell .subnav-pill {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 0.74rem !important;
+    padding: 6px 11px !important;
+  }
+
+  .cms-shell .cms-head,
+  .cms-shell .pc-head,
+  .cms-shell .qm-head,
+  .cms-shell .tr-head,
+  .cms-shell .fx-head {
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+    align-items: flex-start !important;
+  }
+  .cms-shell .cms-head h1,
+  .cms-shell .pc-head h1,
+  .cms-shell .qm-head h1,
+  .cms-shell .tr-head h1,
+  .cms-shell .fx-head h1 {
+    font-size: 1.55rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .cms-shell .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 14px !important;
+  }
+  .cms-shell .kpi {
+    padding: 14px 12px !important;
+    gap: 3px !important;
+  }
+  .cms-shell .kpi strong {
+    font-size: 1.8rem !important;
+  }
+
+  .cms-shell .card-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .cms-shell .item-row {
+    padding: 12px !important;
+    gap: 10px !important;
+    align-items: flex-start !important;
+  }
+  .cms-shell .row-body {
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+  .cms-shell .row-btns {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+  .cms-shell .thumb {
+    width: 68px !important;
+    height: 48px !important;
+  }
+
+  .cms-shell .panel-box {
+    padding: 14px !important;
+    gap: 10px !important;
+  }
+
+  .modal-backdrop {
+    padding: 10px !important;
+    align-items: flex-end !important;
+  }
+  .editor-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 90vh !important;
+    padding: 16px 14px !important;
+    border-radius: 18px !important;
+    overflow-y: auto !important;
+  }
+
+  /* Price Calculator Mobile Polish */
+  .cms-shell .pc-head-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .cms-shell .pc-tabs {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .cms-shell .pc-tab {
+    text-align: center !important;
+    padding: 7px 6px !important;
+    font-size: 0.74rem !important;
+  }
+  .cms-shell .pc-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .cms-shell .pc-card {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+  .cms-shell .pc-dim {
+    flex: 1 1 calc(33% - 6px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  .cms-shell .pc-qty-in {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .cms-shell .pc-types {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .cms-shell .pc-type-chip {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 8px !important;
+  }
+  .cms-shell .pc-profit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .cms-shell .pc-pf-stat strong {
+    font-size: 1.25rem !important;
+  }
+  .cms-shell .pc-pf-stat.grand strong {
+    font-size: 1.38rem !important;
+  }
+
+  /* Quotation Maker, Tracker & Expenses Mobile Polish */
+  .cms-shell .qm-workspace {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .cms-shell .qm-row,
+  .cms-shell .tr-card {
+    padding: 14px 12px !important;
+    gap: 12px !important;
+  }
+  .cms-shell .qm-row-actions,
+  .cms-shell .tr-top-actions {
+    width: 100% !important;
+  }
+  .cms-shell .qm-search,
+  .cms-shell .tr-search,
+  .cms-shell .tr-creator-sel,
+  .cms-shell .fx-cat-sel {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .cms-shell .qm-two-totals {
+    grid-template-columns: 1fr !important;
+  }
+  .cms-shell .line-row {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .cms-shell .line-row .span-prod {
+    grid-column: span 2 !important;
+  }
+  .cms-shell .pdf-sheet {
+    border-radius: 10px !important;
+  }
+  .cms-shell .pdf-table {
+    display: block !important;
+    overflow-x: auto !important;
+  }
+  .cms-shell .fx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .cms-shell .fx-kpi {
+    padding: 12px !important;
+  }
+  .cms-shell .fx-kpi strong {
+    font-size: 1.4rem !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .cms-shell .pc-profit-grid,
+  .cms-shell .fx-kpis {
+    grid-template-columns: 1fr !important;
+  }
+}
