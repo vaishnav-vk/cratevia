@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#231914"/>
+  <!-- Twisted rope handles -->
+  <path d="M23 23v-4c0-5.2 4-9 9-9s9 3.8 9 9v4" stroke="#E6CFAF" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Kraft paper bag body -->
+  <path d="M15 22h34l3 30c.3 2.5-1.7 4.5-4.2 4.5H16.2c-2.5 0-4.5-2-4.2-4.5L15 22Z" fill="#C49A6C"/>
+  <!-- Right side gusset depth -->
+  <path d="M44 22h5l3 30c.2 2.4-1.6 4.5-4 4.5h-4V22Z" fill="#9A6B40"/>
+  <!-- Subtle top fold cuff -->
+  <path d="M15 22h34l.6 6H14.4l.6-6Z" fill="#DFBE97" opacity=".7"/>
+  <!-- Minimalist sparkle design accent -->
+  <path d="M31 33l1.6 4.4L37 39l-4.4 1.6L31 45l-1.6-4.4L25 39l4.4-1.6L31 33Z" fill="#231914"/>
+</svg>
