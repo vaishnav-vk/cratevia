@@ -1,0 +1,170 @@
+<header class="tr-head">
+  <div>
+    <span class="eyebrow">ORDER LIFECYCLE · 6 STAGES</span>
+    <h1 class="display-heading">Progress Tracker</h1>
+    <p class="tr-sub">
+      @if (auth.isSuperAdmin()) {
+        Super Admin view — track every quotation created across all admins from sending and advance payment through manufacturing, balance, dispatch, and closure.
+      } @else {
+        Showing only quotations you created ({{ auth.username() }}). Only you and the Super Admin can track and update these stages.
+      }
+    </p>
+  </div>
+  <button type="button" class="btn-outline-brand btn-sm" (click)="loadQuotations()">↻ Refresh</button>
+</header>
+
+<!-- 6-STAGE PIPELINE KPI STRIP -->
+<div class="pipeline-kpis">
+  @for (st of stages; track st.key) {
+    <button
+      type="button"
+      class="kpi-step surface-card"
+      [class.active]="activeFilter() === st.key"
+      (click)="activeFilter.set(activeFilter() === st.key ? 'all' : st.key)"
+    >
+      <span class="kpi-step-num">0{{ st.step }}</span>
+      <strong>{{ countByStage(st.key) }}</strong>
+      <small>{{ st.shortLabel }}</small>
+    </button>
+  }
+</div>
+
+<div class="tr-toolbar">
+  <div class="tr-chips">
+    <button type="button" class="tr-chip" [class.active]="activeFilter() === 'all'" (click)="activeFilter.set('all')">
+      All ({{ quotations().length }})
+    </button>
+    <button type="button" class="tr-chip" [class.active]="activeFilter() === 'draft'" (click)="activeFilter.set('draft')">
+      Draft
+    </button>
+    @for (st of stages; track st.key) {
+      <button type="button" class="tr-chip" [class.active]="activeFilter() === st.key" (click)="activeFilter.set(st.key)">
+        {{ st.shortLabel }}
+      </button>
+    }
+  </div>
+  <div class="tr-controls">
+    @if (auth.isSuperAdmin() && creatorOptions().length > 0) {
+      <select
+        class="field-select tr-creator-sel"
+        [value]="creatorFilter()"
+        (change)="creatorFilter.set($any($event.target).value)"
+        aria-label="Filter by creator admin"
+      >
+        <option value="all">All Admins ({{ quotations().length }})</option>
+        @for (name of creatorOptions(); track name) {
+          <option [value]="name">{{ name }}{{ isMine(name) ? ' (You)' : '' }}</option>
+        }
+      </select>
+    }
+    <input
+      type="search"
+      class="field-input tr-search"
+      placeholder="Search bill no., client, or admin..."
+      [value]="searchQuery()"
+      (input)="searchQuery.set($any($event.target).value)"
+    />
+  </div>
+</div>
+
+@if (loading() && quotations().length === 0) {
+  <div class="empty-services surface-card"><p>Loading quotations...</p></div>
+} @else if (filteredQuotations().length > 0) {
+  <div class="tr-list">
+    @for (q of filteredQuotations(); track q.id) {
+      <article class="tr-card surface-card" [class.is-closed]="normalizedStage(q.status) === 'closed'">
+        <div class="tr-card-top">
+          <div>
+            <div class="tr-bill-row">
+              <strong class="tr-bill">{{ q.bill_number }}</strong>
+              <span
+                class="badge-soft"
+                [class.badge-success]="normalizedStage(q.status) === 'closed' || normalizedStage(q.status) === 'balance_received'"
+                [class.badge-warning]="normalizedStage(q.status) === 'in_manufacturing' || normalizedStage(q.status) === 'dispatched'"
+              >
+                {{ stageLabel(q.status) }}
+              </span>
+              <span class="tr-date">{{ q.quotation_date }}</span>
+              <span class="badge-soft tr-owner">
+                By {{ q.created_by }}{{ isMine(q.created_by) ? ' (You)' : '' }}
+              </span>
+            </div>
+            <h3>{{ q.client_name || 'Walk-in Client' }}</h3>
+            <p class="tr-meta">
+              {{ q.items.length }} product(s) · 50% Advance: <strong>{{ formatInr(q.grand_total / 2) }}</strong> · Total: <strong>{{ formatInr(q.grand_total) }}</strong>
+            </p>
+          </div>
+
+          <div class="tr-top-actions">
+            <a [href]="whatsappStatusUrl(q)" target="_blank" rel="noopener noreferrer" class="btn-outline-brand btn-sm">
+              Update on WA ↗
+            </a>
+            @if (nextStage(q.status); as next) {
+              <button type="button" class="btn-primary-brand btn-sm" (click)="moveToStage(q, next.key)">
+                Mark {{ next.shortLabel }} →
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- 6-STEP INTERACTIVE STEPPER -->
+        <div class="stepper-wrap">
+          <div class="stepper-bar">
+            <div class="stepper-fill" [style.width.%]="stageProgressPct(q.status)"></div>
+          </div>
+          <div class="stepper-nodes">
+            @for (st of stages; track st.key; let i = $index) {
+              <button
+                type="button"
+                class="step-node"
+                [class.done]="stageIndex(q.status) > i"
+                [class.current]="stageIndex(q.status) === i"
+                (click)="moveToStage(q, st.key)"
+                [title]="'Move to: ' + st.label"
+              >
+                <span class="node-dot">{{ stageIndex(q.status) > i ? '✓' : st.step }}</span>
+                <span class="node-lbl">{{ st.shortLabel }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- OPTIONAL NOTE & AUDIT HISTORY -->
+        <div class="tr-foot">
+          <input
+            type="text"
+            class="field-input note-input"
+            placeholder="Optional note before advancing stage (e.g. UTR #, courier tracking #)..."
+            [value]="stageNote()[q.id] || ''"
+            (input)="setNote(q.id, $any($event.target).value)"
+          />
+          <button type="button" class="hist-toggle" (click)="toggleHistory(q.id)">
+            History ({{ q.stage_history.length || 0 }}) {{ expandedHistoryId() === q.id ? '▴' : '▾' }}
+          </button>
+        </div>
+
+        @if (expandedHistoryId() === q.id) {
+          <div class="hist-list">
+            @for (ev of q.stage_history; track $index) {
+              <div class="hist-row">
+                <span class="badge-soft">{{ stageLabel(ev.stage) }}</span>
+                <span class="hist-by">by {{ ev.updated_by }}</span>
+                <span class="hist-time">{{ formatTimestamp(ev.updated_at) }}</span>
+                @if (ev.note) {
+                  <span class="hist-note">— {{ ev.note }}</span>
+                }
+              </div>
+            }
+            @if (q.stage_history.length === 0) {
+              <p class="hist-empty">No stage transitions logged yet.</p>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+} @else {
+  <div class="empty-services surface-card">
+    <p>No quotations match this stage yet. Create a quotation under <strong>Quotations</strong> to track its full progress here.</p>
+  </div>
+}

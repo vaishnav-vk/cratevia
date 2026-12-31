@@ -1,0 +1,14 @@
+node_modules
+.venv
+backend/.venv
+backend/.env
+backend/.env.local
+backend/uploads
+.env
+.env.local
+.git
+.angular
+dist
+__pycache__
+**/__pycache__
+.DS_Store

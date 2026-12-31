@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
+  AdminRole,
   AdminUserItem,
   EnquiryItem,
   FancyNumber,
@@ -15,6 +16,8 @@ import {
   SiteSettings,
   TestimonialItem,
   TestimonialPayload,
+  VendorContact,
+  VendorPayload,
 } from '../../core/models/site.models';
 import { AdminAuthService } from '../../core/services/admin-auth.service';
 import {
@@ -25,27 +28,36 @@ import {
 import { ThemeService } from '../../core/services/theme.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ConfirmModal } from '../../shared/confirm-modal/confirm-modal';
+import { ExpenseDashboard } from './expense-dashboard/expense-dashboard';
+import { PriceCalculator } from './price-calculator/price-calculator';
+import { QuotationMaker } from './quotation-maker/quotation-maker';
+import { QuotationTracker } from './quotation-tracker/quotation-tracker';
 
 type AdminTab =
   | 'overview'
   | 'services'
   | 'testimonials'
+  | 'calculator'
+  | 'quotations'
+  | 'tracker'
+  | 'expenses'
   | 'brand'
   | 'content'
   | 'portfolio'
   | 'numbers'
   | 'enquiries'
+  | 'vendors'
   | 'admins';
 
 interface DeleteTarget {
-  kind: 'service' | 'portfolio' | 'number' | 'testimonial' | 'enquiry' | 'admin';
+  kind: 'service' | 'portfolio' | 'number' | 'testimonial' | 'enquiry' | 'vendor' | 'admin';
   id: number;
   label: string;
 }
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, RouterLink, ConfirmModal],
+  imports: [FormsModule, RouterLink, ConfirmModal, ExpenseDashboard, PriceCalculator, QuotationMaker, QuotationTracker],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -75,6 +87,8 @@ export class AdminPage implements OnInit {
   readonly numbersList = signal<FancyNumber[]>([]);
   readonly testimonialsList = signal<TestimonialItem[]>([]);
   readonly enquiriesList = signal<EnquiryItem[]>([]);
+  readonly vendorsList = signal<VendorContact[]>([]);
+  readonly vendorSearch = signal('');
   readonly adminsList = signal<AdminUserItem[]>([]);
   readonly mediaList = signal<MediaFileItem[]>([]);
   settingsDraft: SiteSettings = structuredClone(DEFAULT_SETTINGS);
@@ -87,6 +101,23 @@ export class AdminPage implements OnInit {
     this.enquiriesList().filter(e => e.status === 'new').length
   );
   readonly adminCount = computed(() => this.adminsList().length);
+  readonly superAdminCount = computed(
+    () => this.adminsList().filter(a => a.role === 'super_admin').length
+  );
+  readonly companyAdminCount = computed(
+    () => this.adminsList().filter(a => a.role === 'company_admin').length
+  );
+  readonly filteredVendors = computed(() => {
+    const q = this.vendorSearch().trim().toLowerCase();
+    if (!q) return this.vendorsList();
+    return this.vendorsList().filter(
+      v =>
+        v.name.toLowerCase().includes(q) ||
+        v.provides.toLowerCase().includes(q) ||
+        v.mobile_number.toLowerCase().includes(q) ||
+        v.moq.toLowerCase().includes(q)
+    );
+  });
 
   // Modals
   readonly serviceModalOpen = signal(false);
@@ -105,10 +136,15 @@ export class AdminPage implements OnInit {
   readonly editingTestimonialId = signal<number | null>(null);
   testimonialDraft: TestimonialPayload = this.emptyTestimonialDraft();
 
+  readonly vendorModalOpen = signal(false);
+  readonly editingVendorId = signal<number | null>(null);
+  vendorDraft: VendorPayload = this.emptyVendorDraft();
+
   readonly adminModalOpen = signal(false);
   newAdminUsername = '';
   newAdminPassword = '';
   newAdminConfirm = '';
+  newAdminRole: AdminRole = 'company_admin';
   readonly newAdminError = signal('');
 
   readonly deleteTarget = signal<DeleteTarget | null>(null);
@@ -170,6 +206,7 @@ export class AdminPage implements OnInit {
     this.numbersList.set([]);
     this.testimonialsList.set([]);
     this.enquiriesList.set([]);
+    this.vendorsList.set([]);
     this.adminsList.set([]);
     this.mediaList.set([]);
     this.toast.show('Signed out.', 'info');
@@ -178,7 +215,7 @@ export class AdminPage implements OnInit {
   async loadAllAdminData(): Promise<void> {
     this.loadingData.set(true);
     try {
-      const [settings, services, portfolio, numbers, testimonials, enquiries, admins, media] =
+      const [settings, services, portfolio, numbers, testimonials, enquiries, media] =
         await Promise.all([
           this.auth.getSettings(),
           this.auth.listServices(),
@@ -186,7 +223,6 @@ export class AdminPage implements OnInit {
           this.auth.listFancyNumbers(),
           this.auth.listTestimonials(),
           this.auth.listEnquiries(),
-          this.auth.listAdmins(),
           this.auth.listMedia(),
         ]);
       this.settingsDraft = structuredClone(settings);
@@ -198,8 +234,22 @@ export class AdminPage implements OnInit {
       this.numbersList.set(numbers);
       this.testimonialsList.set(testimonials);
       this.enquiriesList.set(enquiries);
-      this.adminsList.set(admins);
       this.mediaList.set(media);
+      // Only Super Admins can load & manage admin accounts and vendor contacts
+      if (this.auth.isSuperAdmin()) {
+        const [admins, vendors] = await Promise.all([
+          this.auth.listAdmins(),
+          this.auth.listVendors(),
+        ]);
+        this.adminsList.set(admins);
+        this.vendorsList.set(vendors);
+      } else {
+        this.adminsList.set([]);
+        this.vendorsList.set([]);
+        if (this.activeTab() === 'admins' || this.activeTab() === 'vendors') {
+          this.activeTab.set('overview');
+        }
+      }
     } catch (err: unknown) {
       this.toast.show(this.extractError(err, 'Failed to load admin data.'), 'error');
     } finally {
@@ -207,15 +257,86 @@ export class AdminPage implements OnInit {
     }
   }
 
+  readonly websiteTabs: { key: AdminTab; label: string }[] = [
+    { key: 'services', label: 'Home Services' },
+    { key: 'testimonials', label: 'Testimonials' },
+    { key: 'brand', label: 'Brand & Theme' },
+    { key: 'content', label: 'Copy & Story' },
+    { key: 'portfolio', label: 'Portfolio' },
+    { key: 'numbers', label: 'Fancy Numbers' },
+  ];
+
+  isWebsiteTab(): boolean {
+    return this.websiteTabs.some(t => t.key === this.activeTab());
+  }
+
   setTab(tab: AdminTab): void {
     this.activeTab.set(tab);
   }
 
-  // ---- Admins Management ----
+  // ---- Vendors Contacts (Super Admin only) ----
+  openNewVendor(): void {
+    this.editingVendorId.set(null);
+    this.vendorDraft = this.emptyVendorDraft();
+    this.vendorModalOpen.set(true);
+  }
+
+  openEditVendor(v: VendorContact): void {
+    this.editingVendorId.set(v.id);
+    this.vendorDraft = {
+      name: v.name,
+      provides: v.provides,
+      mobile_number: v.mobile_number,
+      moq: v.moq,
+      extra_details: v.extra_details,
+    };
+    this.vendorModalOpen.set(true);
+  }
+
+  async saveVendor(): Promise<void> {
+    if (!this.vendorDraft.name.trim() || !this.vendorDraft.provides.trim() || !this.vendorDraft.mobile_number.trim()) {
+      this.toast.show('Name, what they provide, and mobile number are required.', 'error');
+      return;
+    }
+    this.saving.set(true);
+    try {
+      const id = this.editingVendorId();
+      if (id === null) {
+        await this.auth.createVendor(this.vendorDraft);
+        this.toast.show('Vendor contact saved.');
+      } else {
+        await this.auth.updateVendor(id, this.vendorDraft);
+        this.toast.show('Vendor contact updated.');
+      }
+      this.vendorModalOpen.set(false);
+      this.vendorsList.set(await this.auth.listVendors());
+    } catch (err: unknown) {
+      this.toast.show(this.extractError(err, 'Could not save vendor contact.'), 'error');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  vendorWhatsappUrl(v: VendorContact): string {
+    const raw = (v.mobile_number || '').replace(/\D/g, '');
+    const phone = raw.length === 10 ? `91${raw}` : raw;
+    const msg = `Hi ${v.name}, reaching out from CRATEVIA regarding ${v.provides}.`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  }
+
+  enquiryWhatsappUrl(e: EnquiryItem): string {
+    const raw = (e.phone || '').replace(/\D/g, '');
+    const phone = raw.length === 10 ? `91${raw}` : raw;
+    const msg = `Hi ${e.name}, thanks for reaching out to CRATEVIA regarding ${e.service}!`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+  }
+
+  // ---- Admins Management (Super Admin only) ----
   openNewAdmin(): void {
     this.newAdminUsername = '';
     this.newAdminPassword = '';
     this.newAdminConfirm = '';
+    this.newAdminRole = 'company_admin';
     this.newAdminError.set('');
     this.adminModalOpen.set(true);
   }
@@ -237,17 +358,35 @@ export class AdminPage implements OnInit {
     }
     this.saving.set(true);
     try {
-      await this.auth.createAdmin(username, this.newAdminPassword);
+      await this.auth.createAdmin(username, this.newAdminPassword, this.newAdminRole);
       this.newAdminPassword = '';
       this.newAdminConfirm = '';
       this.adminModalOpen.set(false);
       this.adminsList.set(await this.auth.listAdmins());
-      this.toast.show(`Admin "${username}" created.`);
+      this.toast.show(
+        `${this.newAdminRole === 'super_admin' ? 'Super Admin' : 'Company Admin'} "${username}" created.`
+      );
     } catch (err: unknown) {
       this.newAdminError.set(this.extractError(err, 'Could not create admin account.'));
     } finally {
       this.saving.set(false);
     }
+  }
+
+  async changeAdminRole(item: AdminUserItem, event: Event): Promise<void> {
+    const role = (event.target as HTMLSelectElement).value as AdminRole;
+    try {
+      const updated = await this.auth.updateAdminRole(item.id, role);
+      this.adminsList.update(list => list.map(a => (a.id === item.id ? updated : a)));
+      this.toast.show(`Updated role for ${item.username}.`);
+    } catch (err: unknown) {
+      this.toast.show(this.extractError(err, 'Could not update role.'), 'error');
+      this.adminsList.set(await this.auth.listAdmins());
+    }
+  }
+
+  roleLabel(role: AdminRole): string {
+    return role === 'super_admin' ? 'Super Admin' : 'Company Admin';
   }
 
   formatDate(iso: string): string {
@@ -611,6 +750,9 @@ export class AdminPage implements OnInit {
       } else if (target.kind === 'testimonial') {
         await this.auth.deleteTestimonial(target.id);
         this.testimonialsList.set(await this.auth.listTestimonials());
+      } else if (target.kind === 'vendor') {
+        await this.auth.deleteVendor(target.id);
+        this.vendorsList.set(await this.auth.listVendors());
       } else if (target.kind === 'admin') {
         await this.auth.deleteAdmin(target.id);
         this.adminsList.set(await this.auth.listAdmins());
@@ -663,6 +805,16 @@ export class AdminPage implements OnInit {
       notes: '',
       is_featured: true,
       display_order: 0,
+    };
+  }
+
+  private emptyVendorDraft(): VendorPayload {
+    return {
+      name: '',
+      provides: '',
+      mobile_number: '',
+      moq: '',
+      extra_details: '',
     };
   }
 

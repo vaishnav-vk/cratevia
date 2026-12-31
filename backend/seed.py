@@ -31,7 +31,7 @@ DEFAULT_SERVICES = [
         "slug": "paper-bags",
         "category": "Packaging",
         "short_description": "Custom-printed kraft and luxury retail paper bags tailored to your brand identity.",
-        "full_description": "Sturdy kraft, matte-laminated, and textured art paper bags crafted in Kozhikode with custom sizes, handles, foil stamping, and sharp brand printing for boutiques, cafes, and retail stores.",
+        "full_description": "Sturdy kraft, matte-laminated, and textured art paper bags crafted with custom sizes, handles, foil stamping, and sharp brand printing for boutiques, cafes, and retail stores.",
         "image_url": "assets/images/paper-bags.jpg",
         "cta_label": "Quote Paper Bags",
         "cta_link": "/request-a-quote?service=Paper+Bags",
@@ -102,7 +102,7 @@ DEFAULT_SERVICES = [
         "category": "Digital & Automation",
         "short_description": "Modern websites, e-commerce storefronts, and smart workflow automation for businesses.",
         "full_description": "Fast, mobile-first websites, custom web apps, lead capture flows, WhatsApp notifications, and business process automation tailored to save hours and turn visitors into customers.",
-        "image_url": "assets/images/packaging-detail.jpg",
+        "image_url": "assets/images/website-automation.jpg",
         "cta_label": "Start a Web Project",
         "cta_link": "/request-a-quote?service=Website+Works+%26+Automation",
         "display_order": 5,
@@ -115,8 +115,8 @@ DEFAULT_SERVICES = [
         "slug": "fancy-mobile-numbers",
         "category": "Fancy Numbers",
         "short_description": "Curated VIP, mirror, repeating, and lucky mobile numbers for brands and individuals.",
-        "full_description": "Stand out on every call and business card with an unforgettable mobile number. Browse our handpicked Kozhikode & Kerala VIP number collection and reserve yours directly.",
-        "image_url": "assets/images/hero-packaging.jpg",
+        "full_description": "Stand out on every call and business card with an unforgettable mobile number. Browse our handpicked VIP number collection and reserve yours directly.",
+        "image_url": "assets/images/fancy-numbers.jpg",
         "cta_label": "Browse Numbers",
         "cta_link": "/fancy-numbers",
         "display_order": 6,
@@ -145,7 +145,7 @@ DEFAULT_PORTFOLIO = [
         "title": "Kraft Carry Series",
         "category": "Packaging",
         "project_type": "Paper Bags & Retail Identity",
-        "description": "Custom twisted-handle paper bags crafted for a boutique storefront in Kozhikode.",
+        "description": "Custom twisted-handle paper bags crafted for a boutique storefront.",
         "image_url": "assets/images/paper-bags.jpg",
         "display_order": 0,
         "is_active": True,
@@ -222,7 +222,7 @@ DEFAULT_FANCY_NUMBERS = [
 DEFAULT_TESTIMONIALS = [
     {
         "client_name": "Arjun Nair",
-        "company": "Kozhikode Bakehouse",
+        "company": "Bakehouse Studio",
         "product_name": "Custom Kraft Paper Bags",
         "quote": "Our kraft paper bags completely lifted the takeaway experience. Print quality and handle strength were spot-on, and customers keep complimenting the packaging.",
         "rating": 5,
@@ -244,11 +244,11 @@ DEFAULT_TESTIMONIALS = [
     },
     {
         "client_name": "Rohan Menon",
-        "company": "Menon Motors, Calicut",
+        "company": "Menon Motors",
         "product_name": "Website & Fancy Mobile Number",
         "quote": "Got both our showroom website and a clean mirror VIP mobile number through Cratevia. Smooth process, transparent pricing, and super responsive on WhatsApp.",
         "rating": 5,
-        "image_url": "assets/images/nfc-cards.jpg",
+        "image_url": "assets/images/website-automation.jpg",
         "is_featured_on_home": True,
         "display_order": 2,
         "is_active": True,
@@ -268,13 +268,13 @@ def seed_database(db: Session) -> None:
             accent_hover_color="#8C5A37",
             light_bg_color="#FAF6F0",
             dark_bg_color="#16110E",
-            hero_eyebrow="KOZHIKODE, KERALA · DESIGN, PACKAGING & DIGITAL",
+            hero_eyebrow="DESIGN, PACKAGING & DIGITAL STUDIO",
             hero_title_line1="CRAFTED TO",
             hero_title_line2="MAKE BRANDS",
             hero_title_accent="MEMORABLE.",
             hero_description=(
-                "Based in Kozhikode, Kerala, we build distinctive paper bags, cloth bags, "
-                "marketing tags, modern websites, smart automations, and curated fancy mobile numbers."
+                "We build distinctive paper bags, cloth bags, marketing tags, modern websites, "
+                "smart automations, and curated fancy mobile numbers."
             ),
             hero_cta_text="Explore Our Services",
             hero_cta_link="#services",
@@ -289,7 +289,7 @@ def seed_database(db: Session) -> None:
                 "explore our featured services managed live from the studio."
             ),
             story_eyebrow="02 / OUR STORY",
-            story_title="Rooted in Kozhikode. Designed for modern brands.",
+            story_title="Crafted with care. Designed for modern brands.",
             story_subtitle="Your creative partner for physical packaging, digital growth, and standout identity.",
             story_body_1=(
                 "Born in Kozhikode, Kerala, Cratevia started with a simple belief: every touchpoint "
@@ -328,13 +328,13 @@ def seed_database(db: Session) -> None:
             ),
             cta_button_text="Request a Quotation",
             cta_image_url="assets/images/quotation-image.jpg",
-            contact_email="hello@cratevia.com",
+            contact_email="",
             contact_phone="+91 9947002288",
             contact_whatsapp="919947002288",
             contact_address="Kozhikode (Calicut), Kerala, India",
             social_instagram="",
             footer_tagline=(
-                "Kozhikode-based studio crafting paper bags, cloth bags, marketing tags, "
+                "Creative studio crafting paper bags, cloth bags, marketing tags, "
                 "websites, automation, and fancy mobile numbers."
             ),
         )

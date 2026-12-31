@@ -13,6 +13,7 @@ class AdminUser(Base):
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(120), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
+    role = Column(String(24), nullable=False, default="company_admin")
     created_at = Column(String(40), nullable=False, default=utc_now_iso)
 
 
@@ -93,7 +94,7 @@ class SiteSettings(Base):
     cta_image_url = Column(String(500), nullable=False, default="assets/images/quotation-image.jpg")
 
     # Contact & Footer
-    contact_email = Column(String(150), nullable=False, default="hello@cratevia.com")
+    contact_email = Column(String(150), nullable=False, default="")
     contact_phone = Column(String(40), nullable=False, default="+91 90000 00000")
     contact_whatsapp = Column(String(40), nullable=False, default="")
     contact_address = Column(String(250), nullable=False, default="Kozhikode (Calicut), Kerala, India")
@@ -156,6 +157,7 @@ class Enquiry(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
+    phone = Column(String(40), nullable=False, default="")
     email = Column(String(150), nullable=False)
     service = Column(String(100), nullable=False)
     message = Column(Text, nullable=False)
@@ -177,6 +179,75 @@ class Testimonial(Base):
     display_order = Column(Integer, nullable=False, default=0, index=True)
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(String(40), nullable=False, default=utc_now_iso)
+
+
+class Quotation(Base):
+    __tablename__ = "quotations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    bill_number = Column(String(40), unique=True, nullable=False, index=True)
+    quotation_date = Column(String(20), nullable=False)
+    prepared_at = Column(String(60), nullable=False)
+    status = Column(String(24), nullable=False, default="draft")
+
+    company_name = Column(String(100), nullable=False, default="CRATEVIA")
+    company_phone = Column(String(40), nullable=False, default="+91 9947002288")
+    company_email = Column(String(150), nullable=False, default="")
+    company_address = Column(String(250), nullable=False, default="Kozhikode (Calicut), Kerala, India")
+
+    client_name = Column(String(120), nullable=False, default="")
+    client_phone = Column(String(40), nullable=False, default="")
+    client_email = Column(String(150), nullable=False, default="")
+    client_address = Column(String(250), nullable=False, default="")
+
+    items_json = Column(Text, nullable=False, default="[]")
+    stage_history_json = Column(Text, nullable=False, default="[]")
+    grand_total = Column(Integer, nullable=False, default=0)
+    actual_cost = Column(Integer, nullable=False, default=0)
+    extra_expenses = Column(Integer, nullable=False, default=0)
+
+    term_advance = Column(String(240), nullable=False, default="50% advance before production begins.")
+    term_delivery = Column(String(240), nullable=False, default="50% after production, before delivery.")
+    notes = Column(Text, nullable=False, default="")
+
+    created_by = Column(String(120), nullable=False, default="")
+    created_at = Column(String(40), nullable=False, default=utc_now_iso)
+    updated_at = Column(String(40), nullable=False, default=utc_now_iso)
+
+
+class CalculatorSettings(Base):
+    __tablename__ = "calculator_settings"
+
+    id = Column(Integer, primary_key=True, default=1)
+    cloth_markup_per_bag = Column(Integer, nullable=False, default=0)
+    updated_at = Column(String(40), nullable=False, default=utc_now_iso)
+
+
+class ExpenseRecord(Base):
+    __tablename__ = "expenses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(160), nullable=False)
+    category = Column(String(60), nullable=False, default="Manufacturer")
+    amount = Column(Integer, nullable=False, default=0)
+    expense_date = Column(String(20), nullable=False)
+    quotation_bill_no = Column(String(40), nullable=False, default="")
+    notes = Column(Text, nullable=False, default="")
+    created_by = Column(String(120), nullable=False, default="")
+    created_at = Column(String(40), nullable=False, default=utc_now_iso)
+
+
+class VendorContact(Base):
+    __tablename__ = "vendor_contacts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(120), nullable=False)
+    provides = Column(String(200), nullable=False)
+    mobile_number = Column(String(40), nullable=False)
+    moq = Column(String(80), nullable=False, default="")
+    extra_details = Column(Text, nullable=False, default="")
+    created_at = Column(String(40), nullable=False, default=utc_now_iso)
+    updated_at = Column(String(40), nullable=False, default=utc_now_iso)
 
 
 class MediaFile(Base):

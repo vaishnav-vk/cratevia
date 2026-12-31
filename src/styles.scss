@@ -765,6 +765,98 @@ body::after {
   color: var(--accent);
 }
 
+/* Dedicated crisp A4 PDF Print Stylesheet for Branded Quotations */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #1b1612 !important;
+  }
+  body::after,
+  .cms-sidebar,
+  .no-print,
+  app-navbar,
+  app-footer,
+  app-scroll-progress,
+  app-whatsapp-fab,
+  app-toast-container {
+    display: none !important;
+  }
+  .cms-shell {
+    display: block !important;
+  }
+  .cms-main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .qm-workspace {
+    display: block !important;
+  }
+  .qm-preview-wrap {
+    position: static !important;
+  }
+  .pdf-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+.nav-group-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  padding: 12px 12px 4px;
+  text-transform: uppercase;
+}
+.website-subnav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  width: fit-content;
+  max-width: 100%;
+}
+.subnav-pill {
+  padding: 8px 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.subnav-pill:hover {
+  color: var(--text);
+  background: var(--bg-card);
+}
+.subnav-pill.active {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 4px 12px rgba(20, 16, 12, 0.16);
+}
+@media (max-width: 860px) {
+  .website-subnav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    width: 100%;
+  }
+}
+
 .doodle-path {
   stroke-dasharray: 240;
   animation: drawLine 2.6s var(--ease-luxury) forwards;

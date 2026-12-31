@@ -2,19 +2,34 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  AdminRole,
   AdminStatus,
   AdminUserItem,
+  ClothBagEstimateRequest,
+  ClothBagEstimateResponse,
+  ClothBagMeta,
   EnquiryItem,
+  ExpenseItem,
+  ExpensePayload,
   FancyNumber,
   FancyNumberPayload,
+  FinanceSummary,
   MediaFileItem,
+  PaperBagEstimateRequest,
+  PaperBagEstimateResponse,
+  PaperBagMeta,
   PortfolioItem,
   PortfolioPayload,
+  QuotationPayload,
+  QuotationRecord,
+  QuotationStatus,
   ServiceItem,
   ServicePayload,
   SiteSettings,
   TestimonialItem,
   TestimonialPayload,
+  VendorContact,
+  VendorPayload,
 } from '../models/site.models';
 
 @Service()
@@ -28,7 +43,12 @@ export class AdminAuthService {
   readonly hasAdmin = signal<boolean>(true);
   readonly authenticated = signal<boolean>(false);
   readonly username = signal<string>('');
+  readonly role = signal<AdminRole>('company_admin');
   readonly checked = signal<boolean>(false);
+
+  isSuperAdmin(): boolean {
+    return this.role() === 'super_admin';
+  }
 
   private csrfHeaders(): HttpHeaders {
     return new HttpHeaders({ 'X-CSRF-Token': this.csrfToken });
@@ -41,6 +61,7 @@ export class AdminAuthService {
     this.hasAdmin.set(res.has_admin);
     this.authenticated.set(res.authenticated);
     this.username.set(res.username ?? '');
+    this.role.set(res.role ?? 'company_admin');
     this.csrfToken = res.csrf_token ?? '';
     this.checked.set(true);
     return res;
@@ -57,6 +78,7 @@ export class AdminAuthService {
     this.hasAdmin.set(true);
     this.authenticated.set(true);
     this.username.set(res.username ?? username);
+    this.role.set(res.role ?? 'super_admin');
     this.csrfToken = res.csrf_token ?? '';
   }
 
@@ -70,6 +92,7 @@ export class AdminAuthService {
     );
     this.authenticated.set(true);
     this.username.set(res.username ?? username);
+    this.role.set(res.role ?? 'company_admin');
     this.csrfToken = res.csrf_token ?? '';
   }
 
@@ -85,6 +108,7 @@ export class AdminAuthService {
     } finally {
       this.authenticated.set(false);
       this.username.set('');
+      this.role.set('company_admin');
       this.csrfToken = '';
     }
   }
@@ -258,11 +282,21 @@ export class AdminAuthService {
     );
   }
 
-  createAdmin(username: string, password: string): Promise<AdminUserItem> {
+  createAdmin(username: string, password: string, role: AdminRole = 'company_admin'): Promise<AdminUserItem> {
     return firstValueFrom(
       this.http.post<AdminUserItem>(
         '/api/admin/users',
-        { username, password },
+        { username, password, role },
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  updateAdminRole(id: number, role: AdminRole): Promise<AdminUserItem> {
+    return firstValueFrom(
+      this.http.patch<AdminUserItem>(
+        `/api/admin/users/${id}`,
+        { role },
         { withCredentials: true, headers: this.csrfHeaders() }
       )
     );
@@ -271,6 +305,180 @@ export class AdminAuthService {
   deleteAdmin(id: number): Promise<void> {
     return firstValueFrom(
       this.http.delete<void>(`/api/admin/users/${id}`, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  // Quotations Maker
+  nextQuotationNumber(): Promise<{ bill_number: string }> {
+    return firstValueFrom(
+      this.http.get<{ bill_number: string }>('/api/admin/quotations/next-number', {
+        withCredentials: true,
+      })
+    );
+  }
+
+  listQuotations(trackerOnly = false): Promise<QuotationRecord[]> {
+    const url = trackerOnly ? '/api/admin/quotations?tracker=true' : '/api/admin/quotations';
+    return firstValueFrom(
+      this.http.get<QuotationRecord[]>(url, { withCredentials: true })
+    );
+  }
+
+  createQuotation(payload: QuotationPayload): Promise<QuotationRecord> {
+    return firstValueFrom(
+      this.http.post<QuotationRecord>('/api/admin/quotations', payload, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  updateQuotation(id: number, payload: QuotationPayload): Promise<QuotationRecord> {
+    return firstValueFrom(
+      this.http.put<QuotationRecord>(`/api/admin/quotations/${id}`, payload, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  updateQuotationStatus(
+    id: number,
+    status: QuotationStatus,
+    note = ''
+  ): Promise<QuotationRecord> {
+    return firstValueFrom(
+      this.http.patch<QuotationRecord>(
+        `/api/admin/quotations/${id}/status`,
+        { status, note },
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  deleteQuotation(id: number): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/admin/quotations/${id}`, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  // Paper Bag Price Calculator (Server-side only — never sends vendor rates or markup)
+  getPaperBagMeta(buffer = 2.5): Promise<PaperBagMeta> {
+    return firstValueFrom(
+      this.http.get<PaperBagMeta>(`/api/admin/paper-bag-calculator/meta?buffer=${encodeURIComponent(String(buffer))}`, {
+        withCredentials: true,
+      })
+    );
+  }
+
+  estimatePaperBag(payload: PaperBagEstimateRequest): Promise<PaperBagEstimateResponse> {
+    return firstValueFrom(
+      this.http.post<PaperBagEstimateResponse>(
+        '/api/admin/paper-bag-calculator/estimate',
+        payload,
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  // Cloth Bag Price Calculator (Server-side only — never sends cost prices or markup)
+  getClothBagMeta(buffer = 0): Promise<ClothBagMeta> {
+    return firstValueFrom(
+      this.http.get<ClothBagMeta>(`/api/admin/cloth-bag-calculator/meta?buffer=${encodeURIComponent(String(buffer))}`, {
+        withCredentials: true,
+      })
+    );
+  }
+
+  estimateClothBag(payload: ClothBagEstimateRequest): Promise<ClothBagEstimateResponse> {
+    return firstValueFrom(
+      this.http.post<ClothBagEstimateResponse>(
+        '/api/admin/cloth-bag-calculator/estimate',
+        payload,
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  getClothBagSettings(): Promise<{ markup_per_bag: number }> {
+    return firstValueFrom(
+      this.http.get<{ markup_per_bag: number }>('/api/admin/cloth-bag-calculator/settings', {
+        withCredentials: true,
+      })
+    );
+  }
+
+  updateClothBagSettings(markup_per_bag: number): Promise<{ markup_per_bag: number }> {
+    return firstValueFrom(
+      this.http.put<{ markup_per_bag: number }>(
+        '/api/admin/cloth-bag-calculator/settings',
+        { markup_per_bag },
+        { withCredentials: true, headers: this.csrfHeaders() }
+      )
+    );
+  }
+
+  // Expenses & Profit Dashboard (Role-scoped on server)
+  getFinanceSummary(): Promise<FinanceSummary> {
+    return firstValueFrom(
+      this.http.get<FinanceSummary>('/api/admin/finance/summary', {
+        withCredentials: true,
+      })
+    );
+  }
+
+  createExpense(payload: ExpensePayload): Promise<ExpenseItem> {
+    return firstValueFrom(
+      this.http.post<ExpenseItem>('/api/admin/expenses', payload, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  deleteExpense(id: number): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/admin/expenses/${id}`, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  // Vendors Contacts (Super Admin only)
+  listVendors(): Promise<VendorContact[]> {
+    return firstValueFrom(
+      this.http.get<VendorContact[]>('/api/admin/vendors', { withCredentials: true })
+    );
+  }
+
+  createVendor(payload: VendorPayload): Promise<VendorContact> {
+    return firstValueFrom(
+      this.http.post<VendorContact>('/api/admin/vendors', payload, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  updateVendor(id: number, payload: VendorPayload): Promise<VendorContact> {
+    return firstValueFrom(
+      this.http.put<VendorContact>(`/api/admin/vendors/${id}`, payload, {
+        withCredentials: true,
+        headers: this.csrfHeaders(),
+      })
+    );
+  }
+
+  deleteVendor(id: number): Promise<void> {
+    return firstValueFrom(
+      this.http.delete<void>(`/api/admin/vendors/${id}`, {
         withCredentials: true,
         headers: this.csrfHeaders(),
       })

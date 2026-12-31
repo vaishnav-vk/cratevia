@@ -8,8 +8,8 @@
     <div class="login-visual">
       <img src="assets/images/quotation-image.jpg" alt="Cratevia warm brown packaging studio" />
       <div class="visual-overlay">
-        <span class="eyebrow light-eyebrow">KOZHIKODE, KERALA</span>
-        <h2 class="display-heading">Manage every bag, tag, website, testimonial &amp; admin.</h2>
+        <span class="eyebrow light-eyebrow">STUDIO ADMIN</span>
+        <h2 class="display-heading">Manage services, stories, testimonials &amp; team admins.</h2>
       </div>
     </div>
 
@@ -86,32 +86,32 @@
         <div>
           <strong class="display-heading">{{ settingsDraft.brand_name }}</strong>
           <span class="side-user">{{ auth.username() }}</span>
+          <span class="badge-soft" style="margin-top:4px;">{{ roleLabel(auth.role()) }}</span>
         </div>
       </div>
 
       <nav class="cms-nav" aria-label="Admin navigation">
+        <span class="nav-group-label">MAIN</span>
         <button type="button" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
           <span>Overview</span>
         </button>
-        <button type="button" [class.active]="activeTab() === 'services'" (click)="setTab('services')">
-          <span>Home Services</span>
-          <em class="pill-count">{{ featuredCount() }}</em>
+        <button type="button" [class.active]="isWebsiteTab()" (click)="setTab('services')">
+          <span>Website</span>
+          <em class="pill-count">6</em>
         </button>
-        <button type="button" [class.active]="activeTab() === 'testimonials'" (click)="setTab('testimonials')">
-          <span>Testimonials</span>
-          <em class="pill-count">{{ testimonialsList().length }}</em>
+
+        <span class="nav-group-label">OPERATIONS</span>
+        <button type="button" [class.active]="activeTab() === 'calculator'" (click)="setTab('calculator')">
+          <span>Price Calculator</span>
         </button>
-        <button type="button" [class.active]="activeTab() === 'brand'" (click)="setTab('brand')">
-          <span>Brand &amp; Theme</span>
+        <button type="button" [class.active]="activeTab() === 'quotations'" (click)="setTab('quotations')">
+          <span>Quotations</span>
         </button>
-        <button type="button" [class.active]="activeTab() === 'content'" (click)="setTab('content')">
-          <span>Copy &amp; Story</span>
+        <button type="button" [class.active]="activeTab() === 'tracker'" (click)="setTab('tracker')">
+          <span>Progress Tracker</span>
         </button>
-        <button type="button" [class.active]="activeTab() === 'portfolio'" (click)="setTab('portfolio')">
-          <span>Portfolio</span>
-        </button>
-        <button type="button" [class.active]="activeTab() === 'numbers'" (click)="setTab('numbers')">
-          <span>Fancy Numbers</span>
+        <button type="button" [class.active]="activeTab() === 'expenses'" (click)="setTab('expenses')">
+          <span>Expenses &amp; Profit</span>
         </button>
         <button type="button" [class.active]="activeTab() === 'enquiries'" (click)="setTab('enquiries')">
           <span>Enquiries</span>
@@ -119,10 +119,16 @@
             <em class="pill-count alert">{{ newEnquiriesCount() }}</em>
           }
         </button>
-        <button type="button" [class.active]="activeTab() === 'admins'" (click)="setTab('admins')">
-          <span>Admins</span>
-          <em class="pill-count">{{ adminCount() }}</em>
-        </button>
+        @if (auth.isSuperAdmin()) {
+          <button type="button" [class.active]="activeTab() === 'vendors'" (click)="setTab('vendors')">
+            <span>Vendors Contacts</span>
+            <em class="pill-count">{{ vendorsList().length }}</em>
+          </button>
+          <button type="button" [class.active]="activeTab() === 'admins'" (click)="setTab('admins')">
+            <span>Team Admins</span>
+            <em class="pill-count">{{ adminCount() }}</em>
+          </button>
+        }
       </nav>
 
       <div class="cms-foot">
@@ -135,6 +141,21 @@
     </aside>
 
     <main class="cms-main">
+      @if (isWebsiteTab()) {
+        <div class="website-subnav" role="tablist" aria-label="Website content sections">
+          @for (wt of websiteTabs; track wt.key) {
+            <button
+              type="button"
+              class="subnav-pill"
+              [class.active]="activeTab() === wt.key"
+              (click)="setTab(wt.key)"
+            >
+              {{ wt.label }}
+            </button>
+          }
+        </div>
+      }
+
       <!-- OVERVIEW -->
       @if (activeTab() === 'overview') {
         <header class="cms-head">
@@ -146,11 +167,19 @@
         </header>
 
         <div class="kpi-grid">
-          <button type="button" class="kpi surface-card" (click)="setTab('admins')">
-            <span class="eyebrow">ADMINS</span>
-            <strong>{{ adminCount() }}</strong>
-            <small>Manage team access →</small>
-          </button>
+          @if (auth.isSuperAdmin()) {
+            <button type="button" class="kpi surface-card" (click)="setTab('admins')">
+              <span class="eyebrow">TEAM ADMINS</span>
+              <strong>{{ adminCount() }}</strong>
+              <small>{{ superAdminCount() }} super · {{ companyAdminCount() }} company →</small>
+            </button>
+          } @else {
+            <button type="button" class="kpi surface-card" (click)="setTab('portfolio')">
+              <span class="eyebrow">PORTFOLIO</span>
+              <strong>{{ portfolioList().length }}</strong>
+              <small>Manage work →</small>
+            </button>
+          }
           <button type="button" class="kpi surface-card" (click)="setTab('services')">
             <span class="eyebrow">HOME SERVICES</span>
             <strong>{{ featuredCount() }}</strong>
@@ -169,36 +198,129 @@
         </div>
 
         <div class="two-col">
-          <button type="button" class="launch-card surface-card" (click)="setTab('services')">
-            <span class="eyebrow">FEATURED SECTION</span>
-            <h2 class="display-heading">Edit Home Our Services</h2>
-            <p>Show/hide cards on the Home screen, reorder them, change copy, and upload fresh photography.</p>
+          <button type="button" class="launch-card surface-card" (click)="setTab('quotations')">
+            <span class="eyebrow">BILLING &amp; PDF</span>
+            <h2 class="display-heading">Quotation Maker</h2>
+            <p>Create branded CRATEVIA PDF quotations with bill numbers, sizes, rates, 50/50 terms &amp; saved status.</p>
           </button>
-          <button type="button" class="launch-card surface-card" (click)="setTab('admins')">
-            <span class="eyebrow">TEAM SECURITY</span>
-            <h2 class="display-heading">Manage Admins ({{ adminCount() }})</h2>
-            <p>See every active admin account, add new team admins, or revoke access with instant session logout.</p>
-          </button>
+          @if (auth.isSuperAdmin()) {
+            <button type="button" class="launch-card surface-card" (click)="setTab('admins')">
+              <span class="eyebrow">SUPER ADMIN ACCESS</span>
+              <h2 class="display-heading">Manage Company Admins ({{ companyAdminCount() }})</h2>
+              <p>Create company admin accounts so your team can update site content, or revoke access instantly.</p>
+            </button>
+          } @else {
+            <button type="button" class="launch-card surface-card" (click)="setTab('testimonials')">
+              <span class="eyebrow">CLIENT STORIES</span>
+              <h2 class="display-heading">Update Testimonials</h2>
+              <p>Add new client reviews, product names, ratings, and photos featured on the Home screen.</p>
+            </button>
+          }
         </div>
+
+        <section class="panel-box surface-card" style="margin-top:16px;">
+          <div class="m-head">
+            <div>
+              <span class="eyebrow">CONNECTED SITE-WIDE</span>
+              <h2 class="display-heading">Phone &amp; WhatsApp Number</h2>
+            </div>
+            <button type="button" class="btn-primary-brand btn-sm" (click)="saveSettings()" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Number' }}
+            </button>
+          </div>
+          <p class="muted" style="font-size:.86rem;">
+            Updating this instantly changes the Call &amp; WhatsApp number on Get Quote, Footer, Contact, Fancy Numbers, the chat widget, and new Quotations.
+          </p>
+          <div class="two-col">
+            <div class="field-group">
+              <label for="ov-phone">Display Phone Number</label>
+              <input id="ov-phone" class="field-input" [(ngModel)]="settingsDraft.contact_phone" placeholder="+91 9947002288" />
+            </div>
+            <div class="field-group">
+              <label for="ov-wa">WhatsApp Digits (with country code)</label>
+              <input id="ov-wa" class="field-input" [(ngModel)]="settingsDraft.contact_whatsapp" placeholder="919947002288" />
+            </div>
+          </div>
+        </section>
       }
 
-      <!-- ADMINS SECTION -->
-      @if (activeTab() === 'admins') {
+      <!-- VENDORS CONTACTS (SUPER ADMIN ONLY) -->
+      @if (activeTab() === 'vendors' && auth.isSuperAdmin()) {
         <header class="cms-head">
           <div>
-            <span class="eyebrow">ACCESS CONTROL</span>
-            <h1 class="display-heading">Admin Accounts ({{ adminCount() }})</h1>
-            <p class="cms-sub">Create or remove administrators. Deleting an admin immediately ends all of their active sessions.</p>
+            <span class="eyebrow">PRIVATE DIRECTORY · SUPER ADMIN ONLY</span>
+            <h1 class="display-heading">Vendors Contacts ({{ vendorsList().length }})</h1>
+            <p class="cms-sub">Confidential supplier contacts, what they provide, mobile numbers, MOQs, and extra notes — hidden from Company Admins.</p>
           </div>
-          <button type="button" class="btn-primary-brand" (click)="openNewAdmin()">+ Create Admin</button>
+          <button type="button" class="btn-primary-brand" (click)="openNewVendor()">+ Add Vendor</button>
+        </header>
+
+        <div class="field-group" style="max-width:340px;margin-bottom:18px;">
+          <input
+            type="search"
+            class="field-input"
+            placeholder="Search vendor name, item, phone, MOQ..."
+            [value]="vendorSearch()"
+            (input)="vendorSearch.set($any($event.target).value)"
+          />
+        </div>
+
+        @if (filteredVendors().length > 0) {
+          <div class="row-list">
+            @for (v of filteredVendors(); track v.id) {
+              <div class="item-row surface-card">
+                <div class="avatar-dot">{{ v.name.slice(0, 1).toUpperCase() }}</div>
+                <div class="row-body">
+                  <div class="row-title">
+                    <h3>{{ v.name }}</h3>
+                    <span class="badge-soft">{{ v.provides }}</span>
+                    @if (v.moq) {
+                      <span class="badge-soft badge-warning">MOQ: {{ v.moq }}</span>
+                    }
+                  </div>
+                  <p><strong>{{ v.mobile_number }}</strong></p>
+                  @if (v.extra_details) {
+                    <p class="muted">{{ v.extra_details }}</p>
+                  }
+                </div>
+                <div class="row-btns">
+                  <a [href]="'tel:' + v.mobile_number" class="btn-outline-brand btn-sm">Call</a>
+                  <a [href]="vendorWhatsappUrl(v)" target="_blank" rel="noopener noreferrer" class="btn-outline-brand btn-sm">WA ↗</a>
+                  <button type="button" class="btn-outline-brand btn-sm" (click)="openEditVendor(v)">Edit</button>
+                  <button type="button" class="btn-danger-soft" (click)="requestDelete('vendor', v.id, v.name)">Delete</button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-services surface-card">
+            <p>No vendors saved yet. Add your first manufacturer or supplier contact — only Super Admins can view this list.</p>
+            <button type="button" class="btn-primary-brand" (click)="openNewVendor()">+ Add First Vendor</button>
+          </div>
+        }
+      }
+
+      <!-- ADMINS SECTION (SUPER ADMIN ONLY) -->
+      @if (activeTab() === 'admins' && auth.isSuperAdmin()) {
+        <header class="cms-head">
+          <div>
+            <span class="eyebrow">ROLE HIERARCHY · SUPER ADMIN ONLY</span>
+            <h1 class="display-heading">Team Admins ({{ adminCount() }})</h1>
+            <p class="cms-sub">You are the Super Admin. Create Company Admin accounts so your team can update all website features without managing admin access.</p>
+          </div>
+          <button type="button" class="btn-primary-brand" (click)="openNewAdmin()">+ Create Company Admin</button>
         </header>
 
         <div class="admin-banner surface-card">
           <div>
-            <span class="eyebrow">TOTAL ADMINS</span>
-            <strong class="banner-count">{{ adminCount() }}</strong>
+            <span class="eyebrow">SUPER</span>
+            <strong class="banner-count">{{ superAdminCount() }}</strong>
           </div>
-          <p>For security, create a strong password (8+ characters) for every team admin and avoid keeping default short passwords in production.</p>
+          <div>
+            <span class="eyebrow">COMPANY</span>
+            <strong class="banner-count">{{ companyAdminCount() }}</strong>
+          </div>
+          <p><strong>Super Admins</strong> control everything including team access. <strong>Company Admins</strong> can update Home services, testimonials, images, logos, story, portfolio, fancy numbers, and enquiries.</p>
         </div>
 
         <div class="row-list">
@@ -208,17 +330,30 @@
               <div class="row-body">
                 <div class="row-title">
                   <h3>{{ admin.username }}</h3>
+                  <span class="badge-soft" [class.badge-success]="admin.role === 'super_admin'">
+                    {{ roleLabel(admin.role) }}
+                  </span>
                   @if (admin.is_current) {
-                    <span class="badge-soft badge-success">You</span>
+                    <span class="badge-soft">You</span>
                   }
                 </div>
                 <p>Added {{ formatDate(admin.created_at) }}</p>
               </div>
               <div class="row-btns">
+                <select
+                  class="field-select st-sel"
+                  [value]="admin.role"
+                  [disabled]="admin.is_current"
+                  (change)="changeAdminRole(admin, $event)"
+                  aria-label="Admin role"
+                >
+                  <option value="company_admin">Company Admin</option>
+                  <option value="super_admin">Super Admin</option>
+                </select>
                 <button
                   type="button"
                   class="btn-danger-soft"
-                  [disabled]="admin.is_current || adminCount() <= 1"
+                  [disabled]="admin.is_current"
                   [title]="admin.is_current ? 'You cannot delete your active account' : 'Delete admin'"
                   (click)="requestDelete('admin', admin.id, admin.username)"
                 >
@@ -273,6 +408,26 @@
             </div>
           }
         </div>
+      }
+
+      <!-- PRICE CALCULATOR (Accessible to both Super & Company Admins!) -->
+      @if (activeTab() === 'calculator') {
+        <app-price-calculator />
+      }
+
+      <!-- QUOTATION MAKER (Accessible to both Super & Company Admins!) -->
+      @if (activeTab() === 'quotations') {
+        <app-quotation-maker />
+      }
+
+      <!-- DEDICATED 6-STAGE PROGRESS TRACKER -->
+      @if (activeTab() === 'tracker') {
+        <app-quotation-tracker />
+      }
+
+      <!-- EXPENSES & PROFIT DASHBOARD -->
+      @if (activeTab() === 'expenses') {
+        <app-expense-dashboard />
       }
 
       <!-- TESTIMONIALS -->
@@ -381,7 +536,6 @@
               <div class="field-group"><label>Location</label><input class="field-input" [(ngModel)]="settingsDraft.story_location" /></div>
               <div class="field-group"><label>Phone</label><input class="field-input" [(ngModel)]="settingsDraft.contact_phone" /></div>
               <div class="field-group"><label>WhatsApp Digits</label><input class="field-input" [(ngModel)]="settingsDraft.contact_whatsapp" /></div>
-              <div class="field-group"><label>Email</label><input class="field-input" [(ngModel)]="settingsDraft.contact_email" /></div>
               <div class="field-group"><label>Address</label><input class="field-input" [(ngModel)]="settingsDraft.contact_address" /></div>
             </div>
             <div class="field-group"><label>Story Paragraph 1</label><textarea class="field-textarea" rows="3" [(ngModel)]="settingsDraft.story_body_1"></textarea></div>
@@ -448,10 +602,21 @@
           @for (item of enquiriesList(); track item.id) {
             <div class="item-row surface-card">
               <div class="row-body">
-                <div class="row-title"><h3>{{ item.name }}</h3><span class="badge-soft">{{ item.service }}</span><small class="muted">{{ formatEmail(item.email) }}</small></div>
+                <div class="row-title">
+                  <h3>{{ item.name }}</h3>
+                  <span class="badge-soft">{{ item.service }}</span>
+                  @if (item.phone) {
+                    <span class="badge-soft">{{ item.phone }}</span>
+                  }
+                  <small class="muted">{{ formatEmail(item.email) }}</small>
+                </div>
                 <p>{{ item.message }}</p>
               </div>
               <div class="row-btns">
+                @if (item.phone) {
+                  <a [href]="'tel:' + item.phone" class="btn-outline-brand btn-sm">Call</a>
+                  <a [href]="enquiryWhatsappUrl(item)" target="_blank" rel="noopener noreferrer" class="btn-outline-brand btn-sm">WA ↗</a>
+                }
                 <select class="field-select st-sel" [value]="item.status" (change)="updateEnquiryStatus(item, $event)">
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
@@ -466,13 +631,48 @@
     </main>
   </div>
 
+  <!-- VENDOR CONTACT MODAL (SUPER ADMIN ONLY) -->
+  @if (vendorModalOpen() && auth.isSuperAdmin()) {
+    <div class="modal-backdrop" (click)="vendorModalOpen.set(false)">
+      <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="m-head">
+          <h2 class="display-heading">{{ editingVendorId() === null ? 'Add Vendor Contact' : 'Edit Vendor Contact' }}</h2>
+          <button type="button" class="icon-btn" (click)="vendorModalOpen.set(false)">×</button>
+        </div>
+        <form (ngSubmit)="saveVendor()" class="login-form">
+          <div class="two-col">
+            <div class="field-group"><label>Vendor Name</label><input class="field-input" name="vname" [(ngModel)]="vendorDraft.name" placeholder="e.g. Royal Kraft Printers" required /></div>
+            <div class="field-group"><label>Mobile Number</label><input class="field-input" name="vphone" [(ngModel)]="vendorDraft.mobile_number" placeholder="+91 98XXXXXXXX" required /></div>
+            <div class="field-group"><label>What They Provide</label><input class="field-input" name="vprov" [(ngModel)]="vendorDraft.provides" placeholder="e.g. Paper Bags, Rigid Boxes" required /></div>
+            <div class="field-group"><label>MOQ (Min Order Qty)</label><input class="field-input" name="vmoq" [(ngModel)]="vendorDraft.moq" placeholder="e.g. 500 pcs" /></div>
+          </div>
+          <div class="field-group">
+            <label>Extra Details</label>
+            <textarea class="field-textarea" rows="3" name="vextra" [(ngModel)]="vendorDraft.extra_details" placeholder="Unit pricing notes, lead time, address, GST, payment terms..."></textarea>
+          </div>
+          <div class="m-foot">
+            <button type="button" class="btn-outline-brand" (click)="vendorModalOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn-primary-brand" [disabled]="saving()">Save Vendor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
   <!-- CREATE ADMIN MODAL -->
   @if (adminModalOpen()) {
     <div class="modal-backdrop" (click)="adminModalOpen.set(false)">
       <div class="editor-modal surface-card" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <div class="m-head"><h2 class="display-heading">Create New Admin</h2><button type="button" class="icon-btn" (click)="adminModalOpen.set(false)">×</button></div>
+        <div class="m-head"><h2 class="display-heading">Create Admin Account</h2><button type="button" class="icon-btn" (click)="adminModalOpen.set(false)">×</button></div>
         <form (ngSubmit)="saveNewAdmin()" class="login-form">
-          <div class="field-group"><label>Email / Username</label><input class="field-input" name="nauser" [(ngModel)]="newAdminUsername" placeholder="name@example.com" required /></div>
+          <div class="field-group"><label>Email / Username</label><input class="field-input" name="nauser" [(ngModel)]="newAdminUsername" placeholder="member@example.com" required /></div>
+          <div class="field-group">
+            <label>Role</label>
+            <select class="field-select" name="narole" [(ngModel)]="newAdminRole">
+              <option value="company_admin">Company Admin (edit site content &amp; enquiries)</option>
+              <option value="super_admin">Super Admin (full access + manage admins)</option>
+            </select>
+          </div>
           <div class="field-group"><label>Password (8+ characters)</label><input class="field-input" type="password" name="napass" [(ngModel)]="newAdminPassword" minlength="8" required /></div>
           <div class="field-group"><label>Confirm Password</label><input class="field-input" type="password" name="naconf" [(ngModel)]="newAdminConfirm" minlength="8" required /></div>
           @if (newAdminError()) { <p class="form-error">{{ newAdminError() }}</p> }

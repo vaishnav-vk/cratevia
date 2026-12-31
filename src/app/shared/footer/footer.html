@@ -20,7 +20,6 @@
 
     <div class="footer-col">
       <h3>Connect</h3>
-      <a [href]="'mailto:' + site.settings().contact_email">{{ site.settings().contact_email }}</a>
       @if (site.settings().contact_phone) {
         <a [href]="'tel:' + site.settings().contact_phone">{{ site.settings().contact_phone }}</a>
       }

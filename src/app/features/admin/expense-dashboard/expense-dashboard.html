@@ -1,0 +1,208 @@
+<header class="fx-head">
+  <div>
+    <span class="eyebrow">FINANCE &amp; PROFIT · {{ auth.isSuperAdmin() ? 'ALL ADMINS' : 'YOUR ORDERS' }}</span>
+    <h1 class="display-heading">Expenses &amp; Profit</h1>
+    <p class="fx-sub">Track total quotation value, actual order costs, expected profit, business expenses, and net earnings in real time.</p>
+  </div>
+  <div class="fx-btns">
+    <button type="button" class="btn-outline-brand btn-sm" (click)="loadSummary()">↻ Refresh</button>
+    <button type="button" class="btn-primary-brand btn-sm" (click)="showExpenseForm.set(!showExpenseForm())">
+      {{ showExpenseForm() ? 'Cancel' : '+ Log Expense' }}
+    </button>
+  </div>
+</header>
+
+@if (showExpenseForm()) {
+  <form class="fx-card surface-card fx-form" (ngSubmit)="saveExpense()">
+    <h2>Add Business Expense</h2>
+    <div class="three-col">
+      <div class="field-group"><label for="ex-title">Expense Title *</label><input id="ex-title" class="field-input" name="extitle" [(ngModel)]="draft.title" placeholder="e.g. Kraft paper batch" required /></div>
+      <div class="field-group">
+        <label for="ex-cat">Category</label>
+        <select id="ex-cat" class="field-select" name="excat" [(ngModel)]="draft.category">
+          @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </div>
+      <div class="field-group"><label for="ex-amt">Amount (₹) *</label><input id="ex-amt" type="number" min="1" class="field-input" name="examt" [(ngModel)]="draft.amount" required /></div>
+      <div class="field-group"><label for="ex-date">Date</label><input id="ex-date" type="date" class="field-input" name="exdate" [(ngModel)]="draft.expense_date" required /></div>
+      <div class="field-group"><label for="ex-bill">Bill No. (Optional)</label><input id="ex-bill" class="field-input" name="exbill" [(ngModel)]="draft.quotation_bill_no" placeholder="CRV-2026-0001" /></div>
+      <div class="field-group"><label for="ex-note">Notes</label><input id="ex-note" class="field-input" name="exnote" [(ngModel)]="draft.notes" placeholder="UTR, vendor, remark..." /></div>
+    </div>
+    <div>
+      <button type="submit" class="btn-primary-brand btn-sm" [disabled]="savingExpense()">
+        {{ savingExpense() ? 'Saving...' : 'Save Expense' }}
+      </button>
+    </div>
+  </form>
+}
+
+@if (summary(); as s) {
+  <!-- KPI STRIP -->
+  <div class="fx-kpis">
+    <div class="fx-kpi surface-card">
+      <small>Total Quoted Value</small>
+      <strong>{{ formatInr(s.total_quoted) }}</strong>
+      <span>{{ s.quotations_count }} quotation(s)</span>
+    </div>
+    <div class="fx-kpi surface-card">
+      <small>Confirmed Orders</small>
+      <strong>{{ formatInr(s.confirmed_value) }}</strong>
+      <span>Closed: {{ formatInr(s.closed_value) }}</span>
+    </div>
+    <div class="fx-kpi surface-card">
+      <small>Actual Order Costs</small>
+      <strong>{{ formatInr(s.total_actual_cost) }}</strong>
+      <span>Vendor + extra on quotes</span>
+    </div>
+    <div class="fx-kpi surface-card accent">
+      <small>Expected Quote Profit</small>
+      <strong>{{ formatInr(s.expected_profit) }}</strong>
+      <span>Margin: {{ marginPct(s.total_quoted, s.expected_profit) }}</span>
+    </div>
+    <div class="fx-kpi surface-card">
+      <small>Logged Expenses</small>
+      <strong>{{ formatInr(s.total_expenses) }}</strong>
+      <span>{{ s.expenses.length }} expense(s)</span>
+    </div>
+    <div class="fx-kpi surface-card grand" [class.neg]="s.net_profit < 0">
+      <small>Net Profit After Expenses</small>
+      <strong>{{ formatInr(s.net_profit) }}</strong>
+      <span>Expected − Expenses</span>
+    </div>
+  </div>
+
+  <!-- BREAKDOWNS -->
+  <div class="two-col fx-breaks">
+    <section class="fx-card surface-card">
+      <h2>Quotation Value by Stage</h2>
+      @if (stageRows().length > 0) {
+        <div class="fx-bars">
+          @for (row of stageRows(); track row.key) {
+            <div class="fx-bar-row">
+              <div class="fx-bar-meta">
+                <span>{{ row.label }} ({{ row.count }})</span>
+                <strong>{{ formatInr(row.quoted) }}</strong>
+              </div>
+              <div class="fx-bar-track"><div class="fx-bar-fill" [style.width.%]="row.pct"></div></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="fx-mut">No quotations recorded yet.</p>
+      }
+    </section>
+
+    <section class="fx-card surface-card">
+      <h2>Expenses by Category</h2>
+      @if (categoryRows().length > 0) {
+        <div class="fx-bars">
+          @for (c of categoryRows(); track c.category) {
+            <div class="fx-bar-row">
+              <div class="fx-bar-meta">
+                <span>{{ c.category }} ({{ c.pct }}%)</span>
+                <strong>{{ formatInr(c.amount) }}</strong>
+              </div>
+              <div class="fx-bar-track"><div class="fx-bar-fill alt" [style.width.%]="c.pct"></div></div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="fx-mut">No expenses logged yet. Click <strong>+ Log Expense</strong> above to start tracking.</p>
+      }
+    </section>
+  </div>
+
+  <!-- QUOTATION PROFIT LEDGER -->
+  <section class="fx-card surface-card">
+    <h2>Quotation Profit Ledger</h2>
+    @if (s.quotations.length > 0) {
+      <div class="fx-table-wrap">
+        <table class="fx-table">
+          <thead>
+            <tr>
+              <th>Bill No.</th>
+              <th>Client</th>
+              <th>By</th>
+              <th>Stage</th>
+              <th class="num">Quoted</th>
+              <th class="num">Actual Cost</th>
+              <th class="num">Expected Profit</th>
+              <th class="num">Margin</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of s.quotations; track q.id) {
+              <tr>
+                <td><strong>{{ q.bill_number }}</strong></td>
+                <td>{{ q.client_name || 'Walk-in' }}</td>
+                <td>{{ q.created_by }}</td>
+                <td><span class="badge-soft">{{ stageLabel(q.status) }}</span></td>
+                <td class="num">{{ formatInr(q.grand_total) }}</td>
+                <td class="num">{{ formatInr(q.actual_cost + q.extra_expenses) }}</td>
+                <td class="num" [class.neg-txt]="q.expected_profit < 0"><strong>{{ formatInr(q.expected_profit) }}</strong></td>
+                <td class="num">{{ marginPct(q.grand_total, q.expected_profit) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="fx-mut">Create quotations with actual vendor costs to see expected profit per order.</p>
+    }
+  </section>
+
+  <!-- EXPENSE LOG -->
+  <section class="fx-card surface-card">
+    <div class="fx-log-head">
+      <h2>Business Expense Log</h2>
+      <select class="field-select fx-cat-sel" [value]="categoryFilter()" (change)="categoryFilter.set($any($event.target).value)" aria-label="Filter expenses by category">
+        <option value="all">All Categories</option>
+        @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </div>
+
+    @if (filteredExpenses().length > 0) {
+      <div class="fx-table-wrap">
+        <table class="fx-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Bill Ref</th>
+              <th>By</th>
+              <th class="num">Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of filteredExpenses(); track e.id) {
+              <tr>
+                <td>{{ e.expense_date }}</td>
+                <td><strong>{{ e.title }}</strong>@if (e.notes) { <br /><small class="fx-mut">{{ e.notes }}</small> }</td>
+                <td><span class="badge-soft">{{ e.category }}</span></td>
+                <td>{{ e.quotation_bill_no || '—' }}</td>
+                <td>{{ e.created_by }}</td>
+                <td class="num"><strong>{{ formatInr(e.amount) }}</strong></td>
+                <td class="num"><button type="button" class="btn-danger-soft" (click)="deleteCandidate.set(e)">Delete</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="fx-mut">No expenses logged for this filter yet.</p>
+    }
+  </section>
+} @else if (loading()) {
+  <div class="fx-card surface-card"><p class="fx-mut">Loading finance summary...</p></div>
+}
+
+<app-confirm-modal
+  [open]="deleteCandidate() !== null"
+  title="Delete expense"
+  [message]="'Delete expense ' + (deleteCandidate()?.title ?? '') + '?'"
+  confirmLabel="Delete"
+  (confirmed)="confirmDeleteExpense()"
+  (cancelled)="deleteCandidate.set(null)"
+/>

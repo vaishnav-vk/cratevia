@@ -1,0 +1,121 @@
+<div class="pc-grid">
+  <!-- LEFT: INPUTS -->
+  <div class="pc-col">
+    <section class="pc-card surface-card">
+      <h2>1. Website package</h2>
+      <div class="pc-types">
+        @for (t of tiers; track t.key) {
+          <button
+            type="button"
+            class="pc-type-chip"
+            [class.on]="tierKey() === t.key"
+            (click)="selectTier(t.key)"
+          >
+            <span class="t-name">{{ t.label }}</span>
+            <strong class="t-price">{{ formatInr(t.basePrice) }}{{ t.key === 'dynamic_pro' ? '+' : '' }}</strong>
+          </button>
+        }
+      </div>
+      <p class="pc-mut">{{ activeTier().summary }}</p>
+      <p class="pc-approx">{{ activeTier().hostingNote }}</p>
+    </section>
+
+    <section class="pc-card surface-card">
+      <h2>2. Pages &amp; add-ons</h2>
+      @if (isStatic()) {
+        <div class="two-col">
+          <div class="field-group">
+            <label for="ws-pages">Total Static Pages (4 included)</label>
+            <input
+              id="ws-pages"
+              type="number"
+              min="4"
+              class="field-input"
+              [ngModel]="staticTotalPages()"
+              (ngModelChange)="staticTotalPages.set(+$event)"
+            />
+          </div>
+          <div class="field-group">
+            <label>Additional Pages Charge</label>
+            <div class="pc-approx">{{ chargeableStaticPages() }} extra × ₹250 = <strong>{{ formatInr(staticPagesCost()) }}</strong></div>
+          </div>
+        </div>
+      } @else {
+        <div class="two-col">
+          <div class="field-group">
+            <label for="ws-ex-static">Extra Static Pages (₹250 each)</label>
+            <input id="ws-ex-static" type="number" min="0" class="field-input" [ngModel]="extraStaticPages()" (ngModelChange)="extraStaticPages.set(+$event)" />
+          </div>
+          <div class="field-group">
+            <label for="ws-host">Hosting / Backend Est. (₹, optional)</label>
+            <input id="ws-host" type="number" min="0" class="field-input" [ngModel]="hostingEstimate()" (ngModelChange)="hostingEstimate.set(+$event)" placeholder="Depends on usage" />
+          </div>
+          <div class="field-group">
+            <label for="ws-dyn-cnt">Dynamic Pages / Modules</label>
+            <input id="ws-dyn-cnt" type="number" min="0" class="field-input" [ngModel]="dynamicPagesCount()" (ngModelChange)="dynamicPagesCount.set(+$event)" />
+          </div>
+          <div class="field-group">
+            <label for="ws-dyn-rate">Est. Rate / Dynamic Page (₹)</label>
+            <input id="ws-dyn-rate" type="number" min="0" class="field-input" [ngModel]="dynamicPageEstRate()" (ngModelChange)="dynamicPageEstRate.set(+$event)" placeholder="Depends on scope" />
+          </div>
+        </div>
+        <p class="pc-mut">Static pages cost ₹250 each. Dynamic pages &amp; extra backend/API calls depend on scope.</p>
+      }
+    </section>
+  </div>
+
+  <!-- RIGHT: ESTIMATE & QUOTE -->
+  <section class="pc-card surface-card pc-out">
+    <div class="pc-sec-top">
+      <h2>Estimate</h2>
+      <div class="pc-total" aria-live="polite">
+        {{ formatInr(estimateTotal()) }}{{ hasUnpricedDynamicPages() || tierKey() === 'dynamic_pro' ? '+' : '' }}
+      </div>
+    </div>
+    <textarea
+      #quoteBox
+      class="field-textarea pc-quote"
+      readonly
+      aria-label="Website quote to send"
+      [value]="quoteText()"
+    ></textarea>
+    <button type="button" class="btn-primary-brand pc-copy" (click)="copyQuote(quoteBox)">
+      {{ copyLabel() }}
+    </button>
+  </section>
+</div>
+
+<!-- PROFIT ESTIMATOR -->
+<section class="pc-card surface-card pc-profit">
+  <div class="pc-sec-top">
+    <div>
+      <span class="eyebrow">OPTIONAL · INTERNAL</span>
+      <h2>Profit Estimator</h2>
+    </div>
+    <div class="pc-chips">
+      @for (p of profitPresets; track p) {
+        <button type="button" class="pc-chip pc-mini" [class.on]="profitPercent() === p" (click)="setProfitPercent(p)">
+          +{{ p }}%
+        </button>
+      }
+    </div>
+  </div>
+  <div class="pc-profit-grid">
+    <div class="pc-pf-stat">
+      <small>Estimate Total (Above)</small>
+      <strong>{{ formatInr(profitBreakdown().baseTotal) }}</strong>
+    </div>
+    <div class="field-group pc-pf-in">
+      <label for="ws-pf-pct">Profit Percentage (%)</label>
+      <input id="ws-pf-pct" type="number" min="0" step="1" class="field-input" [ngModel]="profitPercent()" (ngModelChange)="setProfitPercent($event)" />
+    </div>
+    <div class="pc-pf-stat accent">
+      <small>Profit ({{ profitBreakdown().pct }}%)</small>
+      <strong>+ {{ formatInr(profitBreakdown().profitAmount) }}</strong>
+    </div>
+    <div class="pc-pf-stat grand">
+      <small>New Total Amount</small>
+      <strong>{{ formatInr(profitBreakdown().newTotal) }}</strong>
+    </div>
+  </div>
+</section>

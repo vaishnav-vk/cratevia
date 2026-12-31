@@ -14,7 +14,9 @@ import {
 import { ThemeService } from './theme.service';
 
 export const BUILTIN_IMAGES: { label: string; url: string }[] = [
-  { label: 'Kozhikode Studio Cartoon', url: 'assets/illustrations/story-kozhikode.png' },
+  { label: 'Website & Automation', url: 'assets/images/website-automation.jpg' },
+  { label: 'Fancy Mobile Numbers', url: 'assets/images/fancy-numbers.jpg' },
+  { label: 'Studio Cartoon', url: 'assets/illustrations/story-kozhikode.png' },
   { label: 'Packaging Craft Cartoon', url: 'assets/illustrations/story-packaging.png' },
   { label: 'Digital & Numbers Cartoon', url: 'assets/illustrations/story-digital.png' },
   { label: 'Paper Bags', url: 'assets/images/paper-bags.jpg' },
@@ -36,12 +38,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   accent_hover_color: '#8C5A37',
   light_bg_color: '#FAF6F0',
   dark_bg_color: '#16110E',
-  hero_eyebrow: 'KOZHIKODE, KERALA · DESIGN, PACKAGING & DIGITAL',
+  hero_eyebrow: 'DESIGN, PACKAGING & DIGITAL STUDIO',
   hero_title_line1: 'CRAFTED TO',
   hero_title_line2: 'MAKE BRANDS',
   hero_title_accent: 'MEMORABLE.',
   hero_description:
-    'Based in Kozhikode, Kerala, we craft custom paper bags, cloth bags, marketing tags, websites, business automation, and curated fancy mobile numbers.',
+    'We craft custom paper bags, cloth bags, marketing tags, websites, business automation, and curated fancy mobile numbers.',
   hero_cta_text: 'Explore Our Services',
   hero_cta_link: '#services',
   hero_secondary_cta_text: 'Request a Quote',
@@ -53,7 +55,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   services_section_subtitle:
     'From custom paper & cloth bags to marketing tags, websites, and automation — explore our featured services.',
   story_eyebrow: '02 / OUR STORY',
-  story_title: 'Rooted in Kozhikode. Designed for modern brands.',
+  story_title: 'Crafted with care. Designed for modern brands.',
   story_subtitle: 'Your creative partner for physical packaging, digital growth, and standout identity.',
   story_body_1:
     'Born in Kozhikode, Kerala, Cratevia specializes in custom packaging — especially paper bags, cloth bags, boxes, and courier mailers — paired with marketing tags and NFC cards.',
@@ -79,13 +81,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cta_description: 'Reach out for packaging, tags, websites, automation, or fancy mobile numbers.',
   cta_button_text: 'Request a Quotation',
   cta_image_url: 'assets/images/quotation-image.jpg',
-  contact_email: 'hello@cratevia.com',
+  contact_email: '',
   contact_phone: '+91 90000 00000',
   contact_whatsapp: '',
   contact_address: 'Kozhikode (Calicut), Kerala, India',
   social_instagram: '',
   footer_tagline:
-    'Kozhikode-based studio crafting paper bags, cloth bags, marketing tags, websites, automation, and fancy mobile numbers.',
+    'Creative studio crafting paper bags, cloth bags, marketing tags, websites, automation, and fancy mobile numbers.',
 };
 
 @Service()

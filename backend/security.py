@@ -19,7 +19,8 @@ from database import get_db
 from models import AdminSession, AdminUser
 
 BASE_DIR = Path(__file__).resolve().parent
-UPLOAD_DIR = BASE_DIR / "uploads"
+IS_VERCEL = bool(os.getenv("VERCEL"))
+UPLOAD_DIR = Path("/tmp/cratevia_uploads") if IS_VERCEL else (BASE_DIR / "uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 # Ensure upload directory is non-executable on POSIX systems
 try:
@@ -32,8 +33,8 @@ SESSION_TTL_HOURS = 12
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_IMAGE_DIMENSION = 4096
 
-# TODO(security): Set COOKIE_SECURE=true in production behind HTTPS/TLS.
-COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+# Default to Secure cookies behind Vercel HTTPS; override with COOKIE_SECURE env var.
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true" if IS_VERCEL else "false").lower() == "true"
 
 ALLOWED_IMAGE_FORMATS = {
     "JPEG": (".jpg", "image/jpeg"),
@@ -119,6 +120,30 @@ def require_admin_csrf(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid or missing CSRF token.",
+        )
+    return session, user
+
+
+def require_super_admin(
+    auth: Tuple[AdminSession, AdminUser] = Depends(require_admin),
+) -> Tuple[AdminSession, AdminUser]:
+    session, user = auth
+    if (user.role or "company_admin") != "super_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Super admin privileges required.",
+        )
+    return session, user
+
+
+def require_super_admin_csrf(
+    auth: Tuple[AdminSession, AdminUser] = Depends(require_admin_csrf),
+) -> Tuple[AdminSession, AdminUser]:
+    session, user = auth
+    if (user.role or "company_admin") != "super_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Super admin privileges required.",
         )
     return session, user
 

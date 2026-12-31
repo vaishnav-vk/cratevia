@@ -1,0 +1,273 @@
+<header class="pc-head">
+  <div>
+    <span class="eyebrow">ESTIMATION TOOLS · ALL ADMINS</span>
+    <h1 class="display-heading">Price Calculator</h1>
+  </div>
+  <div class="pc-head-right">
+    <div class="pc-tabs" role="tablist" aria-label="Calculator product sections">
+      <button type="button" class="pc-tab" [class.on]="activeSection() === 'paper'" (click)="activeSection.set('paper')">Paper Bags</button>
+      <button type="button" class="pc-tab" [class.on]="activeSection() === 'cloth'" (click)="activeSection.set('cloth')">Cloth Bags</button>
+      <button type="button" class="pc-tab" [class.on]="activeSection() === 'website'" (click)="activeSection.set('website')">Websites</button>
+    </div>
+    @if (activeSection() === 'paper') {
+      <button type="button" class="btn-outline-brand btn-sm" (click)="showPriceList.set(!showPriceList())">
+        {{ showPriceList() ? 'Hide Price List ▴' : 'View Price List ▾' }}
+      </button>
+    }
+  </div>
+</header>
+
+@if (activeSection() === 'cloth') {
+  <app-cloth-bag-calculator />
+} @else if (activeSection() === 'website') {
+  <app-website-calculator />
+} @else if (loadError()) {
+  <div class="pc-card surface-card">
+    <p class="pc-error">{{ loadError() }}</p>
+    <button type="button" class="btn-outline-brand btn-sm" (click)="loadMetaAndEstimate()">Retry</button>
+  </div>
+} @else {
+  <!-- COMPRESSED 2-COLUMN WORKSPACE -->
+  <div class="pc-grid">
+    <!-- LEFT: INPUTS -->
+    <div class="pc-col">
+      <!-- 1. BAG SIZE -->
+      <section class="pc-card surface-card">
+        <div class="pc-sec-top"><h2>1. Bag size</h2></div>
+        <div class="pc-chips">
+          @for (z of allSizeChips(); track z) {
+            <button
+              type="button"
+              class="pc-chip"
+              [class.on]="selectedSize() === z"
+              [attr.aria-pressed]="selectedSize() === z"
+              (click)="selectSize(z)"
+            >
+              {{ z }}
+            </button>
+          }
+        </div>
+
+        @if (isCustom()) {
+          <div class="pc-custom">
+            <div class="pc-chips">
+              <input type="number" class="field-input pc-dim" min="1" step="0.5" placeholder="W" aria-label="Width" [ngModel]="width()" (ngModelChange)="onDimChange('w', $event)" />
+              <input type="number" class="field-input pc-dim" min="1" step="0.5" placeholder="H" aria-label="Height" [ngModel]="height()" (ngModelChange)="onDimChange('h', $event)" />
+              <input type="number" class="field-input pc-dim" min="1" step="0.5" placeholder="Gusset" aria-label="Gusset" [ngModel]="gusset()" (ngModelChange)="onDimChange('g', $event)" />
+              <button type="button" class="pc-chip" [class.on]="unit() === 'inch'" [attr.aria-pressed]="unit() === 'inch'" (click)="selectUnit('inch')">inch</button>
+              <button type="button" class="pc-chip" [class.on]="unit() === 'cm'" [attr.aria-pressed]="unit() === 'cm'" (click)="selectUnit('cm')">cm</button>
+            </div>
+            <p class="pc-approx">Approximate — confirm with the vendor before taking the order.</p>
+          </div>
+        }
+      </section>
+
+      <!-- 2. QUANTITY -->
+      <section class="pc-card surface-card">
+        <div class="pc-sec-top">
+          <h2>2. Quantity</h2>
+          <input
+            type="number"
+            class="field-input pc-qty-in"
+            min="1"
+            placeholder="Other (min. 500)"
+            aria-label="Other quantity"
+            [ngModel]="customQtyInput()"
+            (ngModelChange)="onCustomQtyInput($event)"
+          />
+        </div>
+        <div class="pc-chips">
+          @for (n of presetQuantities(); track n) {
+            <button
+              type="button"
+              class="pc-chip"
+              [class.on]="qty() === n && !customQtyInput()"
+              [attr.aria-pressed]="qty() === n"
+              (click)="selectPresetQty(n)"
+            >
+              {{ formatCount(n) }}
+            </button>
+          }
+          <span class="pc-mut" style="margin-left:auto;">Buffer/bag:</span>
+          @for (b of bufferPresets; track b) {
+            <button
+              type="button"
+              class="pc-chip pc-mini"
+              [class.on]="bufferPerBag() === b"
+              [attr.aria-pressed]="bufferPerBag() === b"
+              [title]="'Adds ₹' + b + ' cushion per bag for manufacturer rate changes'"
+              (click)="setBuffer(b)"
+            >
+              {{ b === 0 ? '₹0' : '+₹' + b }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- 3. BAG TYPE (SINGLE COMPACT ROW) -->
+      <section class="pc-card surface-card">
+        <div class="pc-sec-top">
+          <h2>3. Bag type</h2>
+          <div class="pc-chips">
+            <button
+              type="button"
+              class="pc-chip pc-gold"
+              [class.on]="colorPrint()"
+              [attr.aria-pressed]="colorPrint()"
+              (click)="toggleColorPrint()"
+            >
+              {{ colorPrint() ? 'Color print: On' : 'No color print' }}
+            </button>
+            <button
+              type="button"
+              class="pc-chip pc-gold"
+              [class.on]="goldIncluded() || gold()"
+              [disabled]="goldIncluded()"
+              [attr.aria-pressed]="goldIncluded() || gold()"
+              (click)="toggleGold()"
+            >
+              {{ goldButtonLabel() }}
+            </button>
+          </div>
+        </div>
+        @if (estimate()?.options?.length) {
+          <div class="pc-types">
+            @for (opt of estimate()!.options; track opt.index) {
+              <button
+                type="button"
+                class="pc-type-chip"
+                [class.on]="selectedOption()?.index === opt.index && okQty()"
+                [disabled]="!okQty()"
+                [attr.aria-pressed]="selectedOption()?.index === opt.index && okQty()"
+                (click)="selectType(opt.index)"
+              >
+                <span class="t-name">{{ opt.type }}</span>
+                <strong class="t-price">
+                  @if (okQty()) {
+                    {{ isCustom() ? '≈ ' : '' }}{{ formatInr(opt.total) }}
+                  } @else {
+                    Min. {{ minQty() }}
+                  }
+                </strong>
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="pc-mut">Enter width, height and gusset to view bag types.</p>
+        }
+      </section>
+    </div>
+
+    <!-- RIGHT: ESTIMATE & COPYABLE QUOTE -->
+    <section class="pc-card surface-card pc-out">
+      <div class="pc-sec-top">
+        <h2>Estimate</h2>
+        <div class="pc-total" aria-live="polite">{{ headlineText() }}</div>
+      </div>
+      <textarea
+        #quoteBox
+        class="field-textarea pc-quote"
+        readonly
+        aria-label="Quote to send"
+        [value]="estimate()?.quote_text || ''"
+      ></textarea>
+      <button
+        type="button"
+        class="btn-primary-brand pc-copy"
+        [disabled]="!(selectedOption() && okQty()) || calculating()"
+        (click)="copyQuote(quoteBox)"
+      >
+        {{ copyLabel() }}
+      </button>
+    </section>
+  </div>
+
+  <!-- PROFIT ESTIMATOR (AUTO-PULLED FROM ESTIMATE ABOVE) -->
+  <section class="pc-card surface-card pc-profit">
+    <div class="pc-sec-top">
+      <div>
+        <span class="eyebrow">OPTIONAL · INTERNAL</span>
+        <h2>Profit Estimator</h2>
+      </div>
+      <div class="pc-chips">
+        @for (p of profitPresets; track p) {
+          <button
+            type="button"
+            class="pc-chip pc-mini"
+            [class.on]="profitPercent() === p"
+            (click)="setProfitPercent(p)"
+          >
+            +{{ p }}%
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (profitBreakdown(); as pf) {
+      <div class="pc-profit-grid">
+        <div class="pc-pf-stat">
+          <small>Estimate Total (Above)</small>
+          <strong>{{ formatInr(pf.baseTotal) }}</strong>
+        </div>
+
+        <div class="field-group pc-pf-in">
+          <label for="pf-pct">Profit Percentage (%)</label>
+          <input
+            id="pf-pct"
+            type="number"
+            min="0"
+            step="1"
+            class="field-input"
+            [ngModel]="profitPercent()"
+            (ngModelChange)="setProfitPercent($event)"
+          />
+        </div>
+
+        <div class="pc-pf-stat accent">
+          <small>Profit ({{ pf.pct }}%)</small>
+          <strong>+ {{ formatInr(pf.profitAmount) }}</strong>
+        </div>
+
+        <div class="pc-pf-stat grand">
+          <small>New Total Amount</small>
+          <strong>{{ formatInr(pf.newTotal) }}</strong>
+          <span class="pc-mut">{{ formatInr(pf.newPerBag) }} / bag</span>
+        </div>
+      </div>
+    } @else {
+      <p class="pc-mut">Select a valid size and quantity (min. {{ minQty() }}) above to calculate profit.</p>
+    }
+  </section>
+
+  <!-- PRICE LIST (ON CLICK ONLY — SELLING PRICES ONLY) -->
+  @if (showPriceList()) {
+    <section class="pc-card surface-card pc-list-panel">
+      <div class="pc-sec-top">
+        <h2>Price list</h2>
+        <button type="button" class="btn-outline-brand btn-sm" (click)="showPriceList.set(false)">Close ×</button>
+      </div>
+      <div class="pc-table-wrap">
+        <table class="pc-table">
+          <thead>
+            <tr>
+              <th>Size and type</th>
+              <th>Per bag</th>
+              <th>Min. qty</th>
+              <th>One-time charge</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of priceList(); track row.size + '-' + row.type) {
+              <tr>
+                <td>{{ row.size }}, {{ row.type }}</td>
+                <td>{{ formatInr(row.selling_price) }}</td>
+                <td>{{ row.min_qty || 'Ask' }}</td>
+                <td>{{ oneTimeChargeLabel(row) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+}

@@ -18,6 +18,7 @@ export class Contact {
   private readonly toast = inject(ToastService);
 
   name = '';
+  phone = '';
   email = '';
   service = '';
   message = '';
@@ -39,7 +40,7 @@ export class Contact {
   readonly faqs = [
     {
       q: 'What is the minimum order for custom paper or cloth bags?',
-      a: 'We support both boutique runs and bulk wholesale orders across Kozhikode and Kerala. Message us on WhatsApp (+91 9947002288) with your preferred size for an instant quote.',
+      a: 'We support both boutique runs and bulk wholesale orders. Message us on WhatsApp with your preferred size for an instant quote.',
     },
     {
       q: 'How does purchasing a fancy mobile number work?',
@@ -50,8 +51,8 @@ export class Contact {
       a: 'Yes! From sleek portfolio and e-commerce websites to automated WhatsApp notifications, lead capture forms, and custom dashboards.',
     },
     {
-      q: 'Do you ship outside Kozhikode?',
-      a: 'Yes, we deliver packaging, marketing tags, and NFC cards all across Kerala and pan-India.',
+      q: 'Do you ship pan-India?',
+      a: 'Yes, we deliver packaging, marketing tags, and NFC cards nationwide.',
     },
   ];
 
@@ -72,8 +73,14 @@ export class Contact {
   }
 
   async submitForm(): Promise<void> {
-    if (!this.name.trim() || !this.email.trim() || !this.service || !this.message.trim()) {
-      this.errorMessage.set('Please complete all required fields.');
+    const cleanPhone = this.phone.trim();
+    const digits = cleanPhone.replace(/\D/g, '');
+    if (!this.name.trim() || !cleanPhone || !this.email.trim() || !this.service || !this.message.trim()) {
+      this.errorMessage.set('Please complete all required fields, including your mobile number.');
+      return;
+    }
+    if (digits.length < 7 || digits.length > 15) {
+      this.errorMessage.set('Please enter a valid mobile number (7 to 15 digits).');
       return;
     }
     this.submitting.set(true);
@@ -83,14 +90,16 @@ export class Contact {
       await firstValueFrom(
         this.enquiryService.submitEnquiry({
           name: this.name.trim(),
+          phone: cleanPhone,
           email: this.email.trim(),
           service: this.service,
           message: this.message.trim(),
         })
       );
       this.submitted.set(true);
-      this.toast.show('Enquiry received! Our Kozhikode team will reach out shortly.');
+      this.toast.show('Enquiry received! Our team will reach out shortly.');
       this.name = '';
+      this.phone = '';
       this.email = '';
       this.service = '';
       this.message = '';

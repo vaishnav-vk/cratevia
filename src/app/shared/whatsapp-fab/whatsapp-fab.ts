@@ -13,7 +13,7 @@ import { SiteContentService } from '../../core/services/site-content.service';
             <img [src]="site.activeMonogramUrl()" alt="" class="chat-mono" />
             <div>
               <strong>{{ site.settings().brand_name }} Support</strong>
-              <span>Kozhikode · Replies quickly</span>
+              <span>Studio Support · Replies quickly</span>
             </div>
           </div>
           <button type="button" class="chat-close" (click)="open.set(false)" aria-label="Close chat">×</button>

@@ -17,6 +17,10 @@ def validate_safe_url(value: str, allow_empty: bool = True) -> str:
     lower = v.lower()
     if lower.startswith(("javascript:", "data:", "vbscript:", "file:")):
         raise ValueError("Unsupported URL scheme.")
+    if v.startswith("#"):
+        if re.match(r"^#[A-Za-z0-9_-]+$", v):
+            return v
+        raise ValueError("Invalid anchor link.")
     if v.startswith("/") or v.startswith("assets/"):
         if ".." in v:
             raise ValueError("Invalid relative path.")
@@ -34,6 +38,7 @@ def validate_hex_color(value: str) -> str:
 
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9@._+-]+$")
+ALLOWED_ADMIN_ROLES = {"super_admin", "company_admin"}
 
 
 class AdminSetupRequest(BaseModel):
@@ -59,6 +64,7 @@ class AdminUserCreateRequest(BaseModel):
     # TODO(security): Enforce strong passwords (8+ chars, recommended 12+) and consider
     # leaked-password checks & MFA for production deployments.
     password: str = Field(min_length=8, max_length=128)
+    role: str = Field(default="company_admin")
 
     @field_validator("username")
     @classmethod
@@ -68,12 +74,33 @@ class AdminUserCreateRequest(BaseModel):
             raise ValueError("Username must be a valid email or alphanumeric handle.")
         return s
 
+    @field_validator("role")
+    @classmethod
+    def clean_role(cls, v: str) -> str:
+        r = v.strip().lower()
+        if r not in ALLOWED_ADMIN_ROLES:
+            raise ValueError("Role must be super_admin or company_admin.")
+        return r
+
+
+class AdminRoleUpdateRequest(BaseModel):
+    role: str
+
+    @field_validator("role")
+    @classmethod
+    def clean_role(cls, v: str) -> str:
+        r = v.strip().lower()
+        if r not in ALLOWED_ADMIN_ROLES:
+            raise ValueError("Role must be super_admin or company_admin.")
+        return r
+
 
 class AdminUserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     username: str
+    role: str
     created_at: str
     is_current: bool = False
 
@@ -139,7 +166,7 @@ class SiteSettingsPayload(BaseModel):
     cta_button_text: str = Field(max_length=60)
     cta_image_url: str = Field(default="", max_length=500)
 
-    contact_email: str = Field(max_length=150)
+    contact_email: str = Field(default="", max_length=150)
     contact_phone: str = Field(max_length=40)
     contact_whatsapp: str = Field(default="", max_length=40)
     contact_address: str = Field(max_length=250)
@@ -309,11 +336,200 @@ class TestimonialOut(BaseModel):
     is_active: bool
 
 
+ALLOWED_QUOTATION_STATUSES = {
+    "draft",
+    "sent",
+    "quotation_sent",
+    "advance_received",
+    "in_manufacturing",
+    "balance_received",
+    "dispatched",
+    "closed",
+    "approved",
+    "rejected",
+}
+
+
+class QuotationStageEvent(BaseModel):
+    stage: str
+    updated_by: str
+    updated_at: str
+    note: str = ""
+
+
+class QuotationLineItem(BaseModel):
+    product: str = Field(min_length=1, max_length=140)
+    size: str = Field(default="", max_length=80)
+    quantity: float = Field(gt=0, le=1_000_000)
+    rate: float = Field(ge=0, le=100_000_000)
+    amount: float = Field(default=0, ge=0)
+
+
+class QuotationCreateUpdate(BaseModel):
+    bill_number: str = Field(min_length=1, max_length=40)
+    quotation_date: str = Field(min_length=4, max_length=20)
+    prepared_at: str = Field(default="", max_length=60)
+    status: str = Field(default="draft")
+
+    company_name: str = Field(min_length=1, max_length=100)
+    company_phone: str = Field(max_length=40)
+    company_email: str = Field(default="", max_length=150)
+    company_address: str = Field(default="", max_length=250)
+
+    client_name: str = Field(default="", max_length=120)
+    client_phone: str = Field(default="", max_length=40)
+    client_email: str = Field(default="", max_length=150)
+    client_address: str = Field(default="", max_length=250)
+
+    items: List[QuotationLineItem] = Field(min_length=1, max_length=50)
+    actual_cost: int = Field(default=0, ge=0, le=100_000_000)
+    extra_expenses: int = Field(default=0, ge=0, le=100_000_000)
+
+    term_advance: str = Field(default="50% advance before production begins.", max_length=240)
+    term_delivery: str = Field(default="50% after production, before delivery.", max_length=240)
+    notes: str = Field(default="", max_length=1000)
+
+    @field_validator("status")
+    @classmethod
+    def check_q_status(cls, v: str) -> str:
+        s = v.strip().lower()
+        if s not in ALLOWED_QUOTATION_STATUSES:
+            raise ValueError("Status must be draft, sent, approved, or rejected.")
+        return s
+
+
+class QuotationStatusUpdate(BaseModel):
+    status: str
+    note: str = Field(default="", max_length=240)
+
+    @field_validator("status")
+    @classmethod
+    def check_q_status(cls, v: str) -> str:
+        s = v.strip().lower()
+        if s not in ALLOWED_QUOTATION_STATUSES:
+            raise ValueError("Invalid quotation progress stage.")
+        return s
+
+
+class QuotationOut(BaseModel):
+    id: int
+    bill_number: str
+    quotation_date: str
+    prepared_at: str
+    status: str
+    company_name: str
+    company_phone: str
+    company_email: str
+    company_address: str
+    client_name: str
+    client_phone: str
+    client_email: str
+    client_address: str
+    items: List[QuotationLineItem]
+    stage_history: List[QuotationStageEvent] = Field(default_factory=list)
+    grand_total: int
+    actual_cost: int = 0
+    extra_expenses: int = 0
+    expected_profit: int = 0
+    term_advance: str
+    term_delivery: str
+    notes: str
+    created_by: str
+    created_at: str
+    updated_at: str
+
+
+class VendorCreateUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    provides: str = Field(min_length=1, max_length=200)
+    mobile_number: str = Field(min_length=5, max_length=40)
+    moq: str = Field(default="", max_length=80)
+    extra_details: str = Field(default="", max_length=1500)
+
+
+class VendorOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    provides: str
+    mobile_number: str
+    moq: str
+    extra_details: str
+    created_at: str
+    updated_at: str
+
+
+class ExpenseCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    category: str = Field(default="Manufacturer", min_length=1, max_length=60)
+    amount: int = Field(gt=0, le=100_000_000)
+    expense_date: str = Field(min_length=4, max_length=20)
+    quotation_bill_no: str = Field(default="", max_length=40)
+    notes: str = Field(default="", max_length=800)
+
+
+class ExpenseOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    category: str
+    amount: int
+    expense_date: str
+    quotation_bill_no: str
+    notes: str
+    created_by: str
+    created_at: str
+
+
+class ClothBagEstimateRequest(BaseModel):
+    size: str = Field(min_length=1, max_length=60)
+    qty: int = Field(default=50, ge=0, le=1_000_000)
+    variant_index: int = Field(default=0, ge=0, le=20)
+    print_type: str = Field(default="single")
+    sides: int = Field(default=1, ge=0, le=2)
+    buffer_per_bag: float = Field(default=0.0, ge=0, le=10)
+
+
+class ClothBagSettingsUpdate(BaseModel):
+    markup_per_bag: float = Field(ge=0, le=1000)
+
+
+class PaperBagEstimateRequest(BaseModel):
+    size: str = Field(min_length=1, max_length=60)
+    qty: int = Field(default=500, ge=0, le=1_000_000)
+    gold: bool = Field(default=False)
+    color_print: bool = Field(default=True)
+    buffer_per_bag: float = Field(default=2.5, ge=0, le=10)
+    unit: str = Field(default="inch")
+    width: Optional[float] = Field(default=None, ge=0, le=1000)
+    height: Optional[float] = Field(default=None, ge=0, le=1000)
+    gusset: Optional[float] = Field(default=None, ge=0, le=1000)
+    selected_index: int = Field(default=0, ge=0, le=50)
+
+    @field_validator("unit")
+    @classmethod
+    def check_unit(cls, v: str) -> str:
+        u = v.strip().lower()
+        return "cm" if u == "cm" else "inch"
+
+
 class EnquiryCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(min_length=7, max_length=40)
     email: EmailStr
     service: str = Field(min_length=1, max_length=100)
     message: str = Field(min_length=1, max_length=3000)
+
+    @field_validator("phone")
+    @classmethod
+    def check_phone(cls, v: str) -> str:
+        s = v.strip()
+        digits = re.sub(r"\D", "", s)
+        if len(digits) < 7 or len(digits) > 15:
+            raise ValueError("Please enter a valid mobile number (7 to 15 digits).")
+        return s
 
 
 class EnquiryStatusUpdate(BaseModel):
@@ -333,6 +549,7 @@ class EnquiryOut(BaseModel):
 
     id: int
     name: str
+    phone: str = ""
     email: str
     service: str
     message: str

@@ -19,6 +19,7 @@ export class Quotation implements OnInit {
   private readonly toast = inject(ToastService);
 
   name = '';
+  phone = '';
   email = '';
   service = '';
   message = '';
@@ -41,8 +42,14 @@ export class Quotation implements OnInit {
   }
 
   async submitQuote(): Promise<void> {
-    if (!this.name.trim() || !this.email.trim() || !this.service || !this.message.trim()) {
-      this.errorMessage.set('Please complete all required fields.');
+    const cleanPhone = this.phone.trim();
+    const digits = cleanPhone.replace(/\D/g, '');
+    if (!this.name.trim() || !cleanPhone || !this.email.trim() || !this.service || !this.message.trim()) {
+      this.errorMessage.set('Please complete all required fields, including your mobile number.');
+      return;
+    }
+    if (digits.length < 7 || digits.length > 15) {
+      this.errorMessage.set('Please enter a valid mobile number (7 to 15 digits).');
       return;
     }
     this.submitting.set(true);
@@ -52,6 +59,7 @@ export class Quotation implements OnInit {
       await firstValueFrom(
         this.enquiryService.submitEnquiry({
           name: this.name.trim(),
+          phone: cleanPhone,
           email: this.email.trim(),
           service: this.service,
           message: this.message.trim(),
@@ -60,6 +68,7 @@ export class Quotation implements OnInit {
       this.submitted.set(true);
       this.toast.show('Quotation request submitted!');
       this.name = '';
+      this.phone = '';
       this.email = '';
       this.service = '';
       this.message = '';

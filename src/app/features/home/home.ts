@@ -17,10 +17,10 @@ export class Home implements OnInit, OnDestroy {
 
   readonly storyFrames = [
     {
-      chapter: 'Kozhikode, Kerala',
-      caption: 'Born out of warmth, craft, and the pride of helping local founders feel unforgettable.',
+      chapter: 'Our Studio',
+      caption: 'Born out of warmth, craft, and the pride of helping growing brands feel unforgettable.',
       image: 'assets/illustrations/story-kozhikode.png',
-      alt: 'Two Cratevia designers in Kozhikode studio',
+      alt: 'Two Cratevia designers in studio',
     },
     {
       chapter: 'Tangible Craft',

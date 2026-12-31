@@ -25,9 +25,9 @@ export class FancyNumbersStoryPage implements OnInit, OnDestroy {
   readonly storyFrames: StoryFrame[] = [
     {
       chapter: 'Chapter 01 · The First Call',
-      caption: 'Every dream in Kozhikode begins with a ringing phone — a family blessing, a first customer, a new beginning.',
+      caption: 'Every dream begins with a ringing phone — a family blessing, a first customer, a new beginning.',
       image: 'assets/illustrations/story-kozhikode.png',
-      alt: 'Two founders in a sunny Kozhikode creative studio',
+      alt: 'Two founders in a sunny creative studio',
     },
     {
       chapter: 'Chapter 02 · Carried With Pride',

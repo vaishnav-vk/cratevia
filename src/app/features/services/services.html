@@ -65,3 +65,97 @@
     </div>
   </div>
 </section>
+
+<!-- WEBSITE PACKAGES & TRANSPARENT PRICING -->
+<section class="section-pad web-pricing-section" id="website-pricing">
+  <div class="container-shell">
+    <div class="wp-head" appScrollReveal="up">
+      <span class="eyebrow">WEBSITE DEVELOPMENT · TRANSPARENT PRICING</span>
+      <h2 class="display-heading">Choose your website plan.</h2>
+      <p class="wp-sub">
+        All prices exclude domain registration. Static websites include free hosting; dynamic websites include additional hosting based on backend and API usage.
+      </p>
+    </div>
+
+    <div class="wp-grid">
+      @for (pkg of webPackages; track pkg.key; let i = $index) {
+        <article
+          class="wp-card surface-card"
+          [class.wp-featured]="pkg.key === 'dynamic_single'"
+          appScrollReveal="up"
+          [revealDelay]="i * 70"
+        >
+          <span class="badge-soft">{{ pkg.badge }}</span>
+          <h3 class="display-heading">{{ pkg.title }}</h3>
+          <div class="wp-price">
+            <strong>{{ formatInr(pkg.price) }}{{ pkg.suffix }}</strong>
+            <small>starting price</small>
+          </div>
+          <p class="wp-desc">{{ pkg.subtitle }}</p>
+          <ul class="wp-list">
+            @for (feat of pkg.features; track feat) {
+              <li>{{ feat }}</li>
+            }
+          </ul>
+          <a
+            [href]="site.whatsappUrl('Hi Cratevia! I would like to book the ' + pkg.title + ' package starting at ' + formatInr(pkg.price) + pkg.suffix + '.')"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary-brand wp-cta"
+          >
+            Get Quote on WhatsApp ↗
+          </a>
+        </article>
+      }
+    </div>
+
+    <!-- QUICK CUSTOMER ESTIMATOR -->
+    <div class="wp-estimator surface-card" appScrollReveal="up">
+      <div class="wp-est-left">
+        <span class="eyebrow">QUICK ESTIMATE</span>
+        <h3 class="display-heading">Estimate your website cost</h3>
+        <div class="wp-est-tabs">
+          @for (pkg of webPackages; track pkg.key) {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="calcTier() === pkg.key"
+              (click)="selectWebTier(pkg.key)"
+            >
+              {{ pkg.title }}
+            </button>
+          }
+        </div>
+        <div class="field-group wp-pages-in">
+          <label for="cust-wp-pages">
+            {{ calcTier() === 'static' ? 'Total static pages (4 included, +₹250/extra page)' : 'Additional static pages (+₹250/page)' }}
+          </label>
+          <input
+            id="cust-wp-pages"
+            type="number"
+            [min]="calcTier() === 'static' ? 4 : 0"
+            class="field-input"
+            [ngModel]="calcPages()"
+            (ngModelChange)="calcPages.set(+$event)"
+          />
+        </div>
+        @if (calcTier() !== 'static') {
+          <p class="wp-note">Dynamic pages &amp; custom backend features are quoted based on scope. Hosting charges apply based on usage.</p>
+        }
+      </div>
+
+      <div class="wp-est-right">
+        <small>{{ calcTier() === 'static' ? 'Estimated Total (Free Hosting)' : 'Estimated Starting Price' }}</small>
+        <strong class="display-heading">{{ formatInr(calcTotal()) }}{{ calcActivePkg().suffix }}</strong>
+        <a
+          [href]="site.whatsappUrl(calcWaMessage())"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary-brand"
+        >
+          Send Estimate on WhatsApp ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

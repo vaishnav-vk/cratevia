@@ -43,14 +43,8 @@
       <div class="info-card surface-card" appScrollReveal="left" [revealDelay]="160">
         <span class="eyebrow">STUDIO LOCATION</span>
         <h3 class="info-big">{{ site.settings().contact_address }}</h3>
-        <p>Delivering across Kozhikode, Kerala, and pan-India.</p>
+        <p>Shipping nationwide across India.</p>
       </div>
-
-      <a [href]="'mailto:' + site.settings().contact_email" class="info-card surface-card info-interactive" appScrollReveal="left" [revealDelay]="220">
-        <span class="eyebrow">EMAIL</span>
-        <h3 class="info-big">{{ site.settings().contact_email }}</h3>
-        <p>Send artwork briefs, RFQs, or collaboration notes.</p>
-      </a>
     </div>
 
     <form class="contact-form surface-card" (ngSubmit)="submitForm()" #contactForm="ngForm" appScrollReveal="right" [revealDelay]="100">
@@ -72,24 +66,41 @@
 
       <div class="two-col">
         <div class="field-group">
-          <label for="c-name">Your name</label>
+          <label for="c-name">Your name *</label>
           <input id="c-name" type="text" class="field-input" name="name" [(ngModel)]="name" placeholder="Full name" required />
         </div>
         <div class="field-group">
-          <label for="c-email">Email address</label>
-          <input id="c-email" type="email" class="field-input" name="email" [(ngModel)]="email" placeholder="you@example.com" required />
+          <label for="c-phone">Mobile number *</label>
+          <input
+            id="c-phone"
+            type="tel"
+            class="field-input"
+            name="phone"
+            [(ngModel)]="phone"
+            placeholder="+91 98XXXXXXXX"
+            autocomplete="tel"
+            minlength="7"
+            maxlength="20"
+            required
+          />
         </div>
       </div>
 
-      <div class="field-group">
-        <label for="c-service">Service required</label>
-        <select id="c-service" class="field-select" name="service" [(ngModel)]="service" required>
-          <option value="">Choose a service</option>
-          @for (item of site.services(); track item.id) {
-            <option [value]="item.title">{{ item.title }}</option>
-          }
-          <option value="Custom Requirement">Custom Requirement</option>
-        </select>
+      <div class="two-col">
+        <div class="field-group">
+          <label for="c-email">Email address *</label>
+          <input id="c-email" type="email" class="field-input" name="email" [(ngModel)]="email" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <label for="c-service">Service required *</label>
+          <select id="c-service" class="field-select" name="service" [(ngModel)]="service" required>
+            <option value="">Choose a service</option>
+            @for (item of site.services(); track item.id) {
+              <option [value]="item.title">{{ item.title }}</option>
+            }
+            <option value="Custom Requirement">Custom Requirement</option>
+          </select>
+        </div>
       </div>
 
       <div class="field-group">
