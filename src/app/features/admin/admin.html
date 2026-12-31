@@ -81,12 +81,21 @@
   <!-- REWRITTEN MODERN STUDIO CMS -->
   <div class="cms-shell">
     <aside class="cms-sidebar">
-      <div class="cms-brand">
-        <img [src]="site.activeMonogramUrl()" alt="" class="side-mono" />
-        <div>
-          <strong class="display-heading">{{ settingsDraft.brand_name }}</strong>
-          <span class="side-user">{{ auth.username() }}</span>
-          <span class="badge-soft" style="margin-top:4px;">{{ roleLabel(auth.role()) }}</span>
+      <div class="cms-top-row">
+        <div class="cms-brand">
+          <img [src]="site.activeMonogramUrl()" alt="" class="side-mono" />
+          <div class="cms-brand-meta">
+            <strong class="display-heading">{{ settingsDraft.brand_name }}</strong>
+            <span class="side-user">{{ auth.username() }}</span>
+            <span class="badge-soft" style="margin-top:4px;">{{ roleLabel(auth.role()) }}</span>
+          </div>
+        </div>
+        <div class="cms-foot cms-foot-mobile">
+          <a routerLink="/" class="btn-outline-brand btn-sm" aria-label="View Website">Site ↗</a>
+          <button type="button" class="btn-outline-brand btn-sm" (click)="theme.toggle()" [attr.aria-label]="theme.mode() === 'light' ? 'Dark mode' : 'Light mode'">
+            {{ theme.mode() === 'light' ? '☾' : '☀' }}
+          </button>
+          <button type="button" class="btn-danger-soft btn-sm" (click)="signOut()">Out</button>
         </div>
       </div>
 
@@ -131,7 +140,7 @@
         }
       </nav>
 
-      <div class="cms-foot">
+      <div class="cms-foot cms-foot-desktop">
         <a routerLink="/" class="btn-outline-brand btn-sm full">View Website ↗</a>
         <button type="button" class="btn-outline-brand btn-sm full" (click)="theme.toggle()">
           {{ theme.mode() === 'light' ? 'Dark Mode' : 'Light Mode' }}
@@ -170,30 +179,30 @@
           @if (auth.isSuperAdmin()) {
             <button type="button" class="kpi surface-card" (click)="setTab('admins')">
               <span class="eyebrow">TEAM ADMINS</span>
-              <strong>{{ adminCount() }}</strong>
-              <small>{{ superAdminCount() }} super · {{ companyAdminCount() }} company →</small>
+              <strong>{{ loadingData() ? '—' : adminCount() }}</strong>
+              <small>{{ loadingData() ? 'Loading…' : superAdminCount() + ' super · ' + companyAdminCount() + ' company →' }}</small>
             </button>
           } @else {
             <button type="button" class="kpi surface-card" (click)="setTab('portfolio')">
               <span class="eyebrow">PORTFOLIO</span>
-              <strong>{{ portfolioList().length }}</strong>
+              <strong>{{ loadingData() ? '—' : portfolioList().length }}</strong>
               <small>Manage work →</small>
             </button>
           }
           <button type="button" class="kpi surface-card" (click)="setTab('services')">
             <span class="eyebrow">HOME SERVICES</span>
-            <strong>{{ featuredCount() }}</strong>
-            <small>of {{ servicesList().length }} total →</small>
+            <strong>{{ loadingData() ? '—' : featuredCount() }}</strong>
+            <small>{{ loadingData() ? 'Loading…' : 'of ' + servicesList().length + ' total →' }}</small>
           </button>
           <button type="button" class="kpi surface-card" (click)="setTab('testimonials')">
             <span class="eyebrow">TESTIMONIALS</span>
-            <strong>{{ testimonialsList().length }}</strong>
+            <strong>{{ loadingData() ? '—' : testimonialsList().length }}</strong>
             <small>client stories →</small>
           </button>
           <button type="button" class="kpi surface-card" (click)="setTab('enquiries')">
             <span class="eyebrow">NEW ENQUIRIES</span>
-            <strong>{{ newEnquiriesCount() }}</strong>
-            <small>of {{ enquiriesList().length }} total →</small>
+            <strong>{{ loadingData() ? '—' : newEnquiriesCount() }}</strong>
+            <small>{{ loadingData() ? 'Loading…' : 'of ' + enquiriesList().length + ' total →' }}</small>
           </button>
         </div>
 
