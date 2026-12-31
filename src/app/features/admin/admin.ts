@@ -69,6 +69,7 @@ export class AdminPage implements OnInit {
 
   readonly builtinImages = BUILTIN_IMAGES;
   readonly activeTab = signal<AdminTab>('overview');
+  readonly mobileMenuOpen = signal(false);
   readonly loadingData = signal(false);
   readonly authSubmitting = signal(false);
   readonly authError = signal('');
@@ -272,6 +273,27 @@ export class AdminPage implements OnInit {
 
   setTab(tab: AdminTab): void {
     this.activeTab.set(tab);
+    this.mobileMenuOpen.set(false);
+  }
+
+  currentTabLabel(): string {
+    const map: Record<AdminTab, string> = {
+      overview: 'Overview',
+      services: 'Website · Services',
+      testimonials: 'Website · Reviews',
+      brand: 'Website · Brand',
+      content: 'Website · Story',
+      portfolio: 'Website · Work',
+      numbers: 'Website · Numbers',
+      calculator: 'Price Calculator',
+      quotations: 'Quotations',
+      tracker: 'Progress Tracker',
+      expenses: 'Expenses & Profit',
+      enquiries: 'Enquiries',
+      vendors: 'Vendors Contacts',
+      admins: 'Team Admins',
+    };
+    return map[this.activeTab()] ?? 'Dashboard';
   }
 
   // ---- Vendors Contacts (Super Admin only) ----

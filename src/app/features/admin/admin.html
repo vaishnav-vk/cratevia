@@ -80,26 +80,37 @@
 } @else {
   <!-- REWRITTEN MODERN STUDIO CMS -->
   <div class="cms-shell">
-    <aside class="cms-sidebar">
+    <aside class="cms-sidebar" [class.menu-open]="mobileMenuOpen()">
       <div class="cms-top-row">
         <div class="cms-brand">
           <img [src]="site.activeMonogramUrl()" alt="" class="side-mono" />
           <div class="cms-brand-meta">
             <strong class="display-heading">{{ settingsDraft.brand_name }}</strong>
-            <span class="side-user">{{ auth.username() }}</span>
+            <span class="side-user">{{ currentTabLabel() }} · {{ auth.username() }}</span>
             <span class="badge-soft" style="margin-top:4px;">{{ roleLabel(auth.role()) }}</span>
           </div>
         </div>
         <div class="cms-foot cms-foot-mobile">
-          <a routerLink="/" class="btn-outline-brand btn-sm" aria-label="View Website">Site ↗</a>
-          <button type="button" class="btn-outline-brand btn-sm" (click)="theme.toggle()" [attr.aria-label]="theme.mode() === 'light' ? 'Dark mode' : 'Light mode'">
+          <button
+            type="button"
+            class="btn-outline-brand btn-sm"
+            (click)="theme.toggle()"
+            [attr.aria-label]="theme.mode() === 'light' ? 'Dark mode' : 'Light mode'"
+          >
             {{ theme.mode() === 'light' ? '☾' : '☀' }}
           </button>
-          <button type="button" class="btn-danger-soft btn-sm" (click)="signOut()">Out</button>
+          <button
+            type="button"
+            class="btn-primary-brand btn-sm"
+            (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+            [attr.aria-expanded]="mobileMenuOpen()"
+          >
+            {{ mobileMenuOpen() ? 'Close ✕' : 'Menu ☰' }}
+          </button>
         </div>
       </div>
 
-      <nav class="cms-nav" aria-label="Admin navigation">
+      <nav class="cms-nav" [class.mobile-shown]="mobileMenuOpen()" aria-label="Admin navigation">
         <span class="nav-group-label">MAIN</span>
         <button type="button" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
           <span>Overview</span>
@@ -140,8 +151,8 @@
         }
       </nav>
 
-      <div class="cms-foot cms-foot-desktop">
-        <a routerLink="/" class="btn-outline-brand btn-sm full">View Website ↗</a>
+      <div class="cms-foot cms-foot-desktop" [class.mobile-shown]="mobileMenuOpen()">
+        <a routerLink="/" class="btn-outline-brand btn-sm full" (click)="mobileMenuOpen.set(false)">View Website ↗</a>
         <button type="button" class="btn-outline-brand btn-sm full" (click)="theme.toggle()">
           {{ theme.mode() === 'light' ? 'Dark Mode' : 'Light Mode' }}
         </button>

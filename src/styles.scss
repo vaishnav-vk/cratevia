@@ -1165,35 +1165,48 @@ body::after {
   }
 
   .cms-shell .cms-nav {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-    gap: 6px !important;
-    padding: 2px 24px 3px 2px !important;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    display: none !important;
   }
-  .cms-shell .cms-nav::-webkit-scrollbar {
-    display: none;
+  .cms-shell .cms-nav.mobile-shown {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 0 4px !important;
+    border-top: 1px solid var(--border) !important;
+    margin-top: 4px !important;
   }
   .cms-shell .cms-nav button {
-    flex: 0 0 auto !important;
-    width: auto !important;
-    white-space: nowrap !important;
-    padding: 7px 12px !important;
-    border-radius: 999px !important;
+    width: 100% !important;
+    white-space: normal !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
     border: 1px solid var(--border-strong) !important;
     background: var(--bg-card) !important;
-    font-size: 0.78rem !important;
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
     gap: 6px !important;
   }
   .cms-shell .cms-nav button.active {
     background: var(--text) !important;
     border-color: var(--text) !important;
     color: var(--bg) !important;
+  }
+  .cms-shell .cms-foot-desktop {
+    display: none !important;
+  }
+  .cms-shell .cms-foot-desktop.mobile-shown {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1fr !important;
+    gap: 6px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid var(--border) !important;
+  }
+  .cms-shell .cms-foot-desktop.mobile-shown .full {
+    min-height: 36px !important;
+    font-size: 0.72rem !important;
+    padding: 4px 6px !important;
+    text-align: center !important;
+    justify-content: center !important;
   }
 
   .cms-shell .cms-main {
@@ -1210,27 +1223,25 @@ body::after {
   }
 
   .cms-shell .website-subnav {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 6px !important;
-    padding: 6px 24px 6px 6px !important;
+    padding: 6px !important;
     margin-bottom: 14px !important;
     width: 100% !important;
     border-radius: 12px !important;
-    scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-    mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-  }
-  .cms-shell .website-subnav::-webkit-scrollbar {
-    display: none;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
   }
   .cms-shell .subnav-pill {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    font-size: 0.74rem !important;
-    padding: 6px 11px !important;
+    width: 100% !important;
+    text-align: center !important;
+    justify-content: center !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    font-size: 0.72rem !important;
+    padding: 7px 6px !important;
   }
 
   .cms-shell .cms-head,

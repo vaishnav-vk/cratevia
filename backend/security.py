@@ -1,6 +1,8 @@
+import base64
 import hashlib
 import hmac
 import io
+import json
 import os
 import secrets
 import time
@@ -60,10 +62,98 @@ def hash_session_token(raw_token: str) -> str:
     return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
 
+def _session_signing_secret() -> Optional[bytes]:
+    raw = (os.getenv("SESSION_SECRET") or "").strip()
+    if raw:
+        return raw.encode("utf-8")
+    return None
+
+
+def _pw_tag(password_hash: str) -> str:
+    return hashlib.sha256((password_hash or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _b64u_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def _b64u_decode(text: str) -> bytes:
+    pad = "=" * (-len(text) % 4)
+    return base64.urlsafe_b64decode((text + pad).encode("ascii"))
+
+
+def _sign_stateless_token(user: AdminUser, csrf_token: str, expires_at: datetime) -> str:
+    secret = _session_signing_secret()
+    assert secret is not None
+    payload = {
+        "uid": user.id,
+        "u": user.username,
+        "exp": int(expires_at.timestamp()),
+        "csrf": csrf_token,
+        "pwt": _pw_tag(user.password_hash),
+    }
+    body = _b64u_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = _b64u_encode(hmac.new(secret, body.encode("ascii"), hashlib.sha256).digest())
+    return f"v1.{body}.{sig}"
+
+
+def _verify_stateless_token(raw_token: str, db: Session) -> Optional[Tuple[AdminSession, AdminUser]]:
+    secret = _session_signing_secret()
+    if not secret or not raw_token or not raw_token.startswith("v1."):
+        return None
+    parts = raw_token.split(".")
+    if len(parts) != 3:
+        return None
+    _, body, sig = parts
+    expected = _b64u_encode(hmac.new(secret, body.encode("ascii"), hashlib.sha256).digest())
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        payload = json.loads(_b64u_decode(body).decode("utf-8"))
+        exp = int(payload["exp"])
+        uid = int(payload["uid"])
+        csrf = str(payload["csrf"])
+        pwt = str(payload["pwt"])
+    except (ValueError, KeyError, TypeError):
+        return None
+    if exp <= int(datetime.now(timezone.utc).timestamp()):
+        return None
+    user = db.query(AdminUser).filter(AdminUser.id == uid).first()
+    if not user or not hmac.compare_digest(pwt, _pw_tag(user.password_hash)):
+        return None
+    # Lightweight transient AdminSession object so all FastAPI dependencies work identically
+    session_obj = AdminSession(
+        token_hash=hash_session_token(raw_token),
+        csrf_token=csrf,
+        user_id=user.id,
+        expires_at=datetime.fromtimestamp(exp, tz=timezone.utc).isoformat(),
+    )
+    return session_obj, user
+
+
 def create_session(db: Session, user_id: int) -> Tuple[str, str, datetime]:
-    raw_token = secrets.token_urlsafe(32)
     csrf_token = secrets.token_urlsafe(32)
     expires_at = datetime.now(timezone.utc) + timedelta(hours=SESSION_TTL_HOURS)
+    if _session_signing_secret() is not None:
+        user = db.query(AdminUser).filter(AdminUser.id == user_id).first()
+        if user:
+            raw_token = _sign_stateless_token(user, csrf_token, expires_at)
+            # Also store locally for visibility/revocation on single-node instances
+            try:
+                db.add(
+                    AdminSession(
+                        token_hash=hash_session_token(raw_token),
+                        csrf_token=csrf_token,
+                        user_id=user_id,
+                        expires_at=expires_at.isoformat(),
+                    )
+                )
+                db.commit()
+            except Exception:
+                db.rollback()
+            return raw_token, csrf_token, expires_at
+
+    raw_token = secrets.token_urlsafe(32)
     session = AdminSession(
         token_hash=hash_session_token(raw_token),
         csrf_token=csrf_token,
@@ -79,6 +169,10 @@ def get_valid_session(request: Request, db: Session) -> Optional[Tuple[AdminSess
     raw_token = request.cookies.get(SESSION_COOKIE_NAME)
     if not raw_token:
         return None
+    # Stateless HMAC verification first so Vercel multi-instance Lambdas share sessions cleanly
+    stateless = _verify_stateless_token(raw_token, db)
+    if stateless is not None:
+        return stateless
     token_hash = hash_session_token(raw_token)
     session = db.query(AdminSession).filter(AdminSession.token_hash == token_hash).first()
     if not session:
