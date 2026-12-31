@@ -607,25 +607,35 @@ body::after {
 }
 
 .metric-tile {
+  position: relative;
+  min-width: 0;
   padding: 20px 22px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: transform 280ms var(--ease-spring), border-color 240ms ease;
+  justify-content: center;
+  gap: 5px;
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 280ms var(--ease-spring), border-color 240ms ease, box-shadow 240ms ease;
 }
 
-.metric-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent);
+@media (hover: hover) {
+  .metric-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .metric-val {
   font-family: var(--font-display);
   font-size: 1.85rem;
   font-weight: 600;
+  line-height: 1.1;
   color: var(--text);
   display: inline-flex;
   align-items: center;
@@ -635,8 +645,10 @@ body::after {
 .metric-lbl {
   font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
+  word-break: break-word;
 }
 
 .pulse-live {
@@ -868,11 +880,32 @@ body::after {
 }
 
 @media (max-width: 900px) {
-  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
-@media (max-width: 480px) {
-  .metrics-grid { grid-template-columns: 1fr; }
+@media (max-width: 520px) {
+  .metrics-ribbon { padding: 18px 0; }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metric-tile {
+    padding: 15px 14px;
+    border-radius: 14px;
+    min-height: 78px;
+    gap: 4px;
+  }
+  .metric-val {
+    font-size: 1.35rem;
+    gap: 6px;
+  }
+  .metric-lbl {
+    font-size: 0.69rem;
+    letter-spacing: 0.02em;
+  }
 }
 
 /* Client Testimonials Grid (Home) */

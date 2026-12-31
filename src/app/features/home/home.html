@@ -75,21 +75,21 @@
 
 <!-- BENTO STUDIO METRICS RIBBON -->
 <div class="metrics-ribbon">
-  <div class="container-shell metrics-grid">
-    <a routerLink="/fancy-numbers" class="metric-tile" appSpotlightCard appScrollReveal="up">
+  <div class="container-shell metrics-grid" appScrollReveal="fade">
+    <a routerLink="/fancy-numbers" class="metric-tile" appSpotlightCard>
       <span class="metric-val">
         <span class="pulse-live" aria-hidden="true"></span>
         {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + '+' : 'VIP' }}
       </span>
-      <span class="metric-lbl">Live Fancy Mobile Numbers</span>
+      <span class="metric-lbl">Live Fancy Numbers</span>
     </a>
-    <a routerLink="/services" class="metric-tile" appSpotlightCard appScrollReveal="up" [revealDelay]="70">
+    <a routerLink="/services" class="metric-tile" appSpotlightCard>
       <span class="metric-val">{{ site.homeServices().length }}</span>
-      <span class="metric-lbl">Featured Studio Services</span>
+      <span class="metric-lbl">Featured Services</span>
     </a>
-    <a routerLink="/about" class="metric-tile" appSpotlightCard appScrollReveal="up" [revealDelay]="140">
+    <a routerLink="/about" class="metric-tile" appSpotlightCard>
       <span class="metric-val">Design</span>
-      <span class="metric-lbl">Packaging · Web · Automation</span>
+      <span class="metric-lbl">Packaging · Web · Auto</span>
     </a>
     <a
       [href]="site.whatsappUrl('Hi Cratevia! I would like to chat with your studio.')"
@@ -97,8 +97,6 @@
       rel="noopener noreferrer"
       class="metric-tile"
       appSpotlightCard
-      appScrollReveal="up"
-      [revealDelay]="210"
     >
       <span class="metric-val">WhatsApp</span>
       <span class="metric-lbl">{{ site.settings().contact_phone || '+91 9947002288' }}</span>
