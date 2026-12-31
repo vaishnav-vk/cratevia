@@ -25,40 +25,147 @@
         </a>
       </div>
 
-      <div class="live-status-pill">
-        <svg class="doodle-sparkle" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3l1.9 5.9L20 12l-6.1 3.1L12 21l-1.9-5.9L4 12l6.1-3.1L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-        </svg>
-        <span>
-          {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' handpicked numbers synced live with exact INR pricing' : 'Curated live inventory with exact INR pricing' }}
-        </span>
+      <!-- SUPPORTED TELECOM OPERATORS (INTERACTIVE) -->
+      <div class="operators-bar" aria-label="Supported Indian telecom operators">
+        <span class="op-caption">WORKS ON ALL NETWORKS</span>
+        <div class="op-pills">
+          <button type="button" class="op-pill" [class.active]="activeOperator() === 'jio'" (click)="activeOperator.set('jio')">
+            <span class="op-badge op-jio">Jio</span>
+            <span>Jio</span>
+          </button>
+          <button type="button" class="op-pill" [class.active]="activeOperator() === 'airtel'" (click)="activeOperator.set('airtel')">
+            <span class="op-badge op-airtel">a</span>
+            <span>Airtel</span>
+          </button>
+          <button type="button" class="op-pill" [class.active]="activeOperator() === 'vi'" (click)="activeOperator.set('vi')">
+            <span class="op-badge op-vi">Vi</span>
+            <span>Vi</span>
+          </button>
+          <button type="button" class="op-pill" [class.active]="activeOperator() === 'bsnl'" (click)="activeOperator.set('bsnl')">
+            <span class="op-badge op-bsnl">B</span>
+            <span>BSNL</span>
+          </button>
+        </div>
+        <p class="op-note">{{ currentOperator().tagline }}</p>
       </div>
     </div>
 
-    <!-- LIVING ANIMATED CARTOON STORY REEL -->
-    <div class="story-reel-card" appScrollReveal="scale" [revealDelay]="110">
-      @for (frame of storyFrames; track frame.chapter; let i = $index) {
-        <div class="story-reel-slide" [class.active]="activeFrame() === i">
-          <img [src]="frame.image" [alt]="frame.alt" />
-        </div>
-      }
-      <div class="story-reel-caption">
+    <!-- CLEAN SINGLE-FRAME STORY CARD (NO GHOSTING OVERLAP) -->
+    <div class="story-reel-card surface-card" appScrollReveal="scale" [revealDelay]="100">
+      <div class="reel-stage">
+        <img [src]="storyFrames[activeFrame()].image" [alt]="storyFrames[activeFrame()].alt" />
+        <span class="reel-live-chip">
+          {{ site.liveNumbersCount() > 0 ? site.liveNumbersCount() + ' Live' : 'Curated' }} · MNP Ready
+        </span>
+      </div>
+      <div class="reel-caption-box">
         <small>{{ storyFrames[activeFrame()].chapter }}</small>
         <p>{{ storyFrames[activeFrame()].caption }}</p>
-        <div class="reel-progress" role="tablist" aria-label="Story chapters">
+        <div class="reel-tabs" role="tablist" aria-label="Story chapters">
           @for (frame of storyFrames; track frame.chapter; let i = $index) {
             <button
               type="button"
-              class="reel-bar"
-              [class.done]="i < activeFrame()"
-              [class.running]="i === activeFrame()"
+              class="reel-tab-bar"
+              [class.active]="activeFrame() === i"
               (click)="selectFrame(i)"
-              [attr.aria-label]="'Play ' + frame.chapter"
+              [attr.aria-label]="'View ' + frame.chapter"
+            ></button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE PATTERN & NUMEROLOGY LAB -->
+<section class="section-pad lab-section">
+  <div class="container-shell">
+    <div class="section-header" appScrollReveal="up">
+      <div>
+        <span class="eyebrow">01 / INTERACTIVE NUMBER LAB</span>
+        <h2 class="display-heading section-title">Explore patterns &amp; check any lucky sum.</h2>
+      </div>
+      <div class="section-header-right">
+        <p class="section-subtitle">
+          Tap a fancy pattern to see how it reads, or test your own 10 digits for root sum &amp; rarity traits.
+        </p>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <!-- LEFT: PATTERN EXPLORER -->
+      <div class="lab-card surface-card" appSpotlightCard appScrollReveal="up">
+        <span class="badge-soft">PATTERN EXPLORER</span>
+        <div class="pat-chips">
+          @for (pat of patternSamples; track pat.key) {
+            <button
+              type="button"
+              class="pat-chip"
+              [class.active]="activePatternKey() === pat.key"
+              (click)="activePatternKey.set(pat.key)"
             >
-              <span class="reel-bar-fill"></span>
+              {{ pat.label }}
             </button>
           }
         </div>
+
+        <div class="sim-card">
+          <div class="sim-top">
+            <span class="sim-chip-icon" aria-hidden="true"></span>
+            <span class="badge-soft">{{ currentPattern().rarity }}</span>
+          </div>
+          <div class="sim-number display-heading">{{ currentPattern().sample }}</div>
+          <p class="sim-note">{{ currentPattern().note }}</p>
+          <div class="sim-foot">
+            <span class="sim-ops">Jio · Airtel · Vi · BSNL</span>
+            <a routerLink="/fancy-numbers/catalog" class="service-cta">Browse {{ currentPattern().label }} ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LUCKY DIGIT SUM CHECKER -->
+      <div class="lab-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="80">
+        <span class="badge-soft">LUCKY SUM CHECKER</span>
+        <div class="field-group">
+          <label for="num-checker">Enter any 10-digit mobile number</label>
+          <input
+            id="num-checker"
+            type="tel"
+            maxlength="12"
+            class="field-input checker-in"
+            placeholder="e.g. 98950 77777"
+            [ngModel]="checkerInput()"
+            (ngModelChange)="checkerInput.set($event)"
+          />
+        </div>
+        <div class="sample-chips">
+          @for (s of sampleChips; track s) {
+            <button type="button" class="mini-chip" (click)="checkerInput.set(s)">{{ s.slice(0,5) }} {{ s.slice(5) }}</button>
+          }
+        </div>
+
+        @if (analysis(); as a) {
+          <div class="analysis-box">
+            <div class="analysis-top">
+              <div>
+                <small>Formatted</small>
+                <strong class="display-heading an-num">{{ a.formatted }}</strong>
+              </div>
+              <div class="root-badge">
+                <small>Root</small>
+                <strong>{{ a.root }}</strong>
+              </div>
+            </div>
+            <div class="an-tags">
+              <span class="badge-soft">Total Sum: {{ a.totalSum }}</span>
+              @for (tag of a.tags; track tag) {
+                <span class="badge-soft">{{ tag }}</span>
+              }
+            </div>
+            <p class="an-meaning">{{ a.meaning }}</p>
+            <a routerLink="/fancy-numbers/catalog" class="service-cta">Find matching numbers ↗</a>
+          </div>
+        }
       </div>
     </div>
   </div>
@@ -69,13 +176,8 @@
   <div class="container-shell">
     <div class="section-header" appScrollReveal="up">
       <div>
-        <span class="eyebrow">01 / BUILT FOR EVERY PURPOSE</span>
+        <span class="eyebrow">02 / BUILT FOR EVERY PURPOSE</span>
         <h2 class="display-heading section-title">Choose the suit that fits your story.</h2>
-      </div>
-      <div class="section-header-right">
-        <p class="section-subtitle">
-          Every pattern carries a different presence — from bold showroom hotlines to quiet personal elegance.
-        </p>
       </div>
     </div>
 
@@ -84,26 +186,20 @@
         <span class="suit-num">01</span>
         <span class="badge-soft">BUSINESS &amp; BRAND</span>
         <h3 class="display-heading">Unforgettable business hotlines.</h3>
-        <p>
-          Put a clean repeating or zero-ending number on your paper bags, cloth totes, delivery boxes,
-          website header, and NFC cards. Customers recall it after hearing it once.
-        </p>
+        <p>Put a clean repeating or zero-ending number on your paper bags, cloth totes, delivery boxes, website header, and NFC cards.</p>
         <ul class="suit-list">
           <li>Showrooms, cafes, boutiques &amp; clinics</li>
-          <li>Instant brand authority &amp; higher callback trust</li>
+          <li>Instant brand authority &amp; callback trust</li>
           <li>Easy for delivery &amp; WhatsApp ordering</li>
         </ul>
         <a routerLink="/fancy-numbers/catalog" class="service-cta">Browse Business Numbers <span>↗</span></a>
       </article>
 
-      <article class="suit-card surface-card featured-suit" appSpotlightCard appScrollReveal="up" [revealDelay]="90">
+      <article class="suit-card surface-card featured-suit" appSpotlightCard appScrollReveal="up" [revealDelay]="80">
         <span class="suit-num">02</span>
         <span class="badge-soft">PREMIUM NUMBER SUITS</span>
         <h3 class="display-heading">Rare patterns curated by harmony.</h3>
-        <p>
-          Symmetrical Mirror &amp; Semi-Mirror blocks, Quad &amp; Penta repeats, sequential runs,
-          and iconic 786 finishes — graded transparently by rarity and exact selling price.
-        </p>
+        <p>Symmetrical Mirror &amp; Semi-Mirror blocks, Quad &amp; Penta repeats, sequential runs, and iconic 786 finishes with exact selling prices.</p>
         <ul class="suit-list">
           <li>Mirror (ABCCBA) &amp; Semi-Mirror (ABCABC)</li>
           <li>Quad / Penta repeats &amp; Triple endings</li>
@@ -112,14 +208,11 @@
         <a routerLink="/fancy-numbers/catalog" class="service-cta">Explore Premium Suits <span>↗</span></a>
       </article>
 
-      <article class="suit-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="180">
+      <article class="suit-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="160">
         <span class="suit-num">03</span>
         <span class="badge-soft">PERSONAL USE</span>
         <h3 class="display-heading">A signature number that stays yours.</h3>
-        <p>
-          Choose digits that mean something personal — lucky root sums (1–9), clean digits free
-          from 4 or 8, birth years, anniversaries, or effortless everyday symmetry.
-        </p>
+        <p>Choose digits that mean something personal — lucky root sums (1–9), clean digits free from 4 or 8, birth years, or everyday symmetry.</p>
         <ul class="suit-list">
           <li>Digit Sum filtering (Root 1–9)</li>
           <li>Lucky clean filter (No 4 / No 8)</li>
@@ -137,7 +230,7 @@
     <div class="container-shell">
       <div class="section-header" appScrollReveal="up">
         <div>
-          <span class="eyebrow">02 / LIVE HIGHLIGHTS</span>
+          <span class="eyebrow">03 / LIVE HIGHLIGHTS</span>
           <h2 class="display-heading section-title">Top picks available right now.</h2>
         </div>
         <div class="section-header-right">
@@ -150,7 +243,7 @@
 
       <div class="preview-grid">
         @for (item of site.featuredLiveNumbers().slice(0, 3); track item.mobile_number; let i = $index) {
-          <article class="preview-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="i * 90">
+          <article class="preview-card surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="i * 70">
             <div class="pc-top">
               <div class="pc-tags">
                 @for (tag of item.tags.slice(0, 2); track tag) {
@@ -179,12 +272,12 @@
   </section>
 }
 
-<!-- HOW IT WORKS -->
+<!-- HOW IT WORKS + NETWORKS -->
 <section class="section-pad steps-section">
   <div class="container-shell">
     <div class="section-header" appScrollReveal="up">
       <div>
-        <span class="eyebrow">03 / SIMPLE TRANSFER</span>
+        <span class="eyebrow">04 / SIMPLE MNP TRANSFER</span>
         <h2 class="display-heading section-title">From selection to your SIM.</h2>
       </div>
     </div>
@@ -195,15 +288,15 @@
         <h3 class="display-heading">Filter &amp; Pick</h3>
         <p>Search by pattern, digit sum, budget, prefix, suffix, or lucky exclusions inside our live catalog.</p>
       </div>
-      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="90">
+      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="70">
         <span class="suit-num">02</span>
         <h3 class="display-heading">Confirm on WhatsApp</h3>
         <p>Tap Reserve to message us on {{ site.settings().contact_phone || '+91 9947002288' }} with the exact number &amp; price.</p>
       </div>
-      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="180">
+      <div class="step-box surface-card" appSpotlightCard appScrollReveal="up" [revealDelay]="140">
         <span class="suit-num">03</span>
-        <h3 class="display-heading">Activate Smoothly</h3>
-        <p>Complete quick verification and enjoy a standout number for your brand or personal line.</p>
+        <h3 class="display-heading">Activate on Any Network</h3>
+        <p>Receive your UPC porting code and activate smoothly on <strong>Jio, Airtel, Vi, or BSNL</strong>.</p>
       </div>
     </div>
 
