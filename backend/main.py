@@ -361,6 +361,7 @@ def admin_setup(
         httponly=True,
         samesite="lax",
         secure=COOKIE_SECURE,
+        max_age=12 * 3600,
         expires=expires_at,
         path="/",
     )
@@ -394,6 +395,7 @@ def admin_login(
         httponly=True,
         samesite="lax",
         secure=COOKIE_SECURE,
+        max_age=12 * 3600,
         expires=expires_at,
         path="/",
     )
@@ -416,7 +418,13 @@ def admin_logout(
     # Invalidate all sessions for this user on logout
     db.query(AdminSession).filter(AdminSession.user_id == user.id).delete()
     db.commit()
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+    )
     return {"authenticated": False}
 
 

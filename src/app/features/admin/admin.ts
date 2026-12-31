@@ -213,7 +213,7 @@ export class AdminPage implements OnInit {
     this.toast.show('Signed out.', 'info');
   }
 
-  async loadAllAdminData(): Promise<void> {
+  async loadAllAdminData(retried = false): Promise<void> {
     this.loadingData.set(true);
     try {
       const [settings, services, portfolio, numbers, testimonials, enquiries, media] =
@@ -252,6 +252,20 @@ export class AdminPage implements OnInit {
         }
       }
     } catch (err: unknown) {
+      const status =
+        err && typeof err === 'object' && 'status' in err
+          ? Number((err as { status?: number }).status)
+          : 0;
+      if (status === 401 && !retried) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        await this.loadAllAdminData(true);
+        return;
+      }
+      if (status === 401) {
+        this.auth.authenticated.set(false);
+        this.authError.set('Your session expired. Please sign in again.');
+        return;
+      }
       this.toast.show(this.extractError(err, 'Failed to load admin data.'), 'error');
     } finally {
       this.loadingData.set(false);
