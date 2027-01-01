@@ -25,7 +25,7 @@ UPSTREAM_URL = "https://www.vipnumberskerala.in/api/reseller/numbers"
 UPSTREAM_TIMEOUT_S = 10
 AUTO_CACHE_TTL_S = 60
 SYNC_COOLDOWN_S = 5
-ALLOWED_ENV_KEYS = {"RESELLER_TOKEN", "MARKUP_INR"}
+ALLOWED_ENV_KEYS = {"RESELLER_TOKEN", "MARKUP_INR", "MARKUP_PERCENT"}
 MOBILE_RE = re.compile(r"^\+?\d{6,15}$")
 CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
 
@@ -84,14 +84,27 @@ def _get_reseller_token() -> str:
 def _get_markup_inr() -> int:
     raw = os.environ.get("MARKUP_INR", "").strip()
     if not raw:
-        return 1000
+        return 0
     try:
         val = float(raw)
         if not (0 <= val <= 10_000_000):
-            return 1000
+            return 0
         return round(val)
     except ValueError:
-        return 1000
+        return 0
+
+
+def _get_markup_percent() -> float:
+    raw = os.environ.get("MARKUP_PERCENT", "").strip()
+    if not raw:
+        return 10.0
+    try:
+        val = float(raw)
+        if not (0 <= val <= 500):
+            return 10.0
+        return val
+    except ValueError:
+        return 10.0
 
 
 def _digits_only(value: str) -> str:
@@ -285,7 +298,7 @@ def analyze_mobile_number(raw: str) -> dict:
     }
 
 
-def _transform_payload(data: object, markup_inr: int) -> Tuple[str, List[dict]]:
+def _transform_payload(data: object, markup_inr: int, markup_percent: float = 10.0) -> Tuple[str, List[dict]]:
     if not isinstance(data, dict) or not isinstance(data.get("numbers"), list):
         raise ValueError("Invalid upstream inventory format.")
 
@@ -311,7 +324,7 @@ def _transform_payload(data: object, markup_inr: int) -> Tuple[str, List[dict]]:
             continue
         seen.add(mobile)
 
-        selling_price = round(float(raw_price) + markup_inr)
+        selling_price = round((float(raw_price) * (1.0 + markup_percent / 100.0)) + markup_inr)
         analysis = analyze_mobile_number(mobile)
         items.append(
             {
@@ -336,6 +349,7 @@ def _transform_payload(data: object, markup_inr: int) -> Tuple[str, List[dict]]:
 def sync_live_numbers(force_refresh: bool = False) -> dict:
     token = _get_reseller_token()
     markup = _get_markup_inr()
+    markup_pct = _get_markup_percent()
 
     if not token:
         with _lock:
@@ -371,7 +385,7 @@ def sync_live_numbers(force_refresh: bool = False) -> dict:
         with _opener.open(req, timeout=UPSTREAM_TIMEOUT_S) as resp:
             raw_body = resp.read(5 * 1024 * 1024)
             data = json.loads(raw_body.decode("utf-8"))
-        currency, items = _transform_payload(data, markup)
+        currency, items = _transform_payload(data, markup, markup_pct)
         with _lock:
             _state["currency"] = currency
             _state["numbers"] = items
