@@ -1,6 +1,8 @@
 import json
+import sqlite3
+from pathlib import Path
 from sqlalchemy.orm import Session
-from models import FancyNumber, PortfolioItem, ServiceItem, SiteSettings, Testimonial
+from models import AdminUser, FancyNumber, PortfolioItem, ServiceItem, SiteSettings, Testimonial
 
 DEFAULT_PROCESS_STEPS = [
     {
@@ -254,6 +256,35 @@ DEFAULT_TESTIMONIALS = [
         "is_active": True,
     },
 ]
+
+
+def seed_admin_from_sqlite_if_empty(db: Session, seed_sqlite_path: Path) -> None:
+    """When booting against a fresh Postgres DB, preserve existing hashed admin accounts."""
+    if db.query(AdminUser).count() > 0:
+        return
+    if not seed_sqlite_path.exists():
+        return
+    try:
+        con = sqlite3.connect(str(seed_sqlite_path))
+        try:
+            rows = con.execute(
+                "SELECT username, password_hash, role, created_at FROM admin_users ORDER BY id ASC"
+            ).fetchall()
+        finally:
+            con.close()
+        for username, password_hash, role, created_at in rows:
+            db.add(
+                AdminUser(
+                    username=username,
+                    password_hash=password_hash,
+                    role=role or "company_admin",
+                    created_at=created_at or "",
+                )
+            )
+        if rows:
+            db.commit()
+    except Exception:
+        db.rollback()
 
 
 def seed_database(db: Session) -> None:
