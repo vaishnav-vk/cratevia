@@ -2,7 +2,7 @@ import json
 import sqlite3
 from pathlib import Path
 from sqlalchemy.orm import Session
-from models import AdminUser, FancyNumber, PortfolioItem, ServiceItem, SiteSettings, Testimonial
+from models import AdminUser, FancyNumber, PortfolioItem, Quotation, ServiceItem, SiteSettings, Testimonial
 
 DEFAULT_PROCESS_STEPS = [
     {
@@ -279,6 +279,60 @@ def seed_admin_from_sqlite_if_empty(db: Session, seed_sqlite_path: Path) -> None
                     password_hash=password_hash,
                     role=role or "company_admin",
                     created_at=created_at or "",
+                )
+            )
+        if rows:
+            db.commit()
+    except Exception:
+        db.rollback()
+
+
+def seed_quotations_from_sqlite_if_empty(db: Session, seed_sqlite_path: Path) -> None:
+    """When booting against a fresh Postgres DB, carry over seeded quotations idempotently."""
+    if db.query(Quotation).count() > 0:
+        return
+    if not seed_sqlite_path.exists():
+        return
+    try:
+        con = sqlite3.connect(str(seed_sqlite_path))
+        con.row_factory = sqlite3.Row
+        try:
+            rows = con.execute("SELECT * FROM quotations ORDER BY id ASC").fetchall()
+        finally:
+            con.close()
+        for r in rows:
+            d = dict(r)
+            if db.query(Quotation).filter(Quotation.bill_number == d["bill_number"]).first():
+                continue
+            db.add(
+                Quotation(
+                    bill_number=d["bill_number"],
+                    quotation_date=d["quotation_date"],
+                    prepared_at=d["prepared_at"],
+                    status=d["status"],
+                    company_name=d["company_name"],
+                    company_phone=d["company_phone"],
+                    company_email=d.get("company_email", ""),
+                    company_address=d.get("company_address", ""),
+                    client_name=d.get("client_name", ""),
+                    client_phone=d.get("client_phone", ""),
+                    client_email=d.get("client_email", ""),
+                    client_address=d.get("client_address", ""),
+                    items_json=d.get("items_json", "[]"),
+                    stage_history_json=d.get("stage_history_json", "[]"),
+                    grand_total=d.get("grand_total", 0),
+                    discount_type=d.get("discount_type", "none"),
+                    discount_value=float(d.get("discount_value", 0) or 0),
+                    discount_label=d.get("discount_label", ""),
+                    actual_cost=d.get("actual_cost", 0),
+                    extra_expenses=d.get("extra_expenses", 0),
+                    term_advance=d.get("term_advance", "50% advance before production begins."),
+                    term_delivery=d.get("term_delivery", "50% after production, before delivery."),
+                    notes=d.get("notes", ""),
+                    created_by=d.get("created_by", ""),
+                    created_by_name=d.get("created_by_name", ""),
+                    created_at=d.get("created_at", ""),
+                    updated_at=d.get("updated_at", ""),
                 )
             )
         if rows:

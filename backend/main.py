@@ -70,7 +70,7 @@ from security import (
     validate_and_save_image,
     verify_password,
 )
-from seed import seed_admin_from_sqlite_if_empty, seed_database
+from seed import seed_admin_from_sqlite_if_empty, seed_database, seed_quotations_from_sqlite_if_empty
 from live_numbers import sync_live_numbers
 from paper_bag_pricing import calculate_estimate, get_public_meta
 from cloth_bag_pricing import calculate_cloth_estimate, get_cloth_meta
@@ -82,6 +82,7 @@ ensure_legacy_migrations()
 with SessionLocal() as _db:
     if IS_POSTGRES:
         seed_admin_from_sqlite_if_empty(_db, SEED_DB_PATH)
+        seed_quotations_from_sqlite_if_empty(_db, SEED_DB_PATH)
     seed_database(_db)
     # Attach official Cratevia logos if no custom logo has been uploaded yet
     _settings = _db.query(SiteSettings).filter(SiteSettings.id == 1).first()
