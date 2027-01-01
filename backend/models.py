@@ -211,6 +211,7 @@ class Quotation(Base):
     notes = Column(Text, nullable=False, default="")
 
     created_by = Column(String(120), nullable=False, default="")
+    created_by_name = Column(String(120), nullable=False, default="")
     created_at = Column(String(40), nullable=False, default=utc_now_iso)
     updated_at = Column(String(40), nullable=False, default=utc_now_iso)
 

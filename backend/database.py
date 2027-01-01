@@ -79,3 +79,7 @@ def ensure_legacy_migrations():
             conn.execute(
                 text("ALTER TABLE quotations ADD COLUMN extra_expenses INTEGER DEFAULT 0 NOT NULL")
             )
+        if quote_cols and "created_by_name" not in quote_cols:
+            conn.execute(
+                text("ALTER TABLE quotations ADD COLUMN created_by_name VARCHAR(120) DEFAULT '' NOT NULL")
+            )

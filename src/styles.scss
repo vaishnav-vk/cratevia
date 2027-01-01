@@ -777,15 +777,106 @@ body::after {
   color: var(--accent);
 }
 
+/* Quotation Maker roomy line-item & product photo styles */
+.line-row-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.line-prod-field {
+  flex: 1;
+  min-width: 0;
+}
+.line-input {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 0.96rem;
+}
+.line-row-bottom {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.item-photo-box {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.item-photo-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.item-photo-add {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  padding: 4px;
+  line-height: 1.15;
+}
+.item-photo-clear {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pdf-prod-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pdf-prod-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #ded1be;
+  flex-shrink: 0;
+  background: #fff;
+}
+
 /* Dedicated crisp A4 PDF Print Stylesheet for Branded Quotations */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 0;
   }
+  html,
   body {
-    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fdfaf5 !important;
     color: #1b1612 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   body::after,
   .cms-sidebar,
@@ -797,25 +888,47 @@ body::after {
   app-toast-container {
     display: none !important;
   }
-  .cms-shell {
-    display: block !important;
-  }
+  .site-shell,
+  .site-main,
+  .cms-shell,
   .cms-main {
+    display: block !important;
+    margin: 0 !important;
     padding: 0 !important;
+    min-height: 0 !important;
     max-width: none !important;
+    width: 100% !important;
+    background: #fdfaf5 !important;
   }
   .qm-workspace {
     display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .qm-preview-wrap {
     position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .pdf-sheet {
+    width: 100% !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    background: #fdfaf5 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+  .pdf-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pdf-summary,
+  .pdf-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 
@@ -1394,11 +1507,26 @@ body::after {
     grid-template-columns: 1fr !important;
   }
   .cms-shell .line-row {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
   }
-  .cms-shell .line-row .span-prod {
+  .cms-shell .line-row-top {
+    flex-wrap: wrap !important;
+  }
+  .cms-shell .line-row-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .cms-shell .line-row-bottom .span-size,
+  .cms-shell .line-row-bottom .line-amt {
     grid-column: span 2 !important;
+  }
+  .cms-shell .line-row-bottom .line-amt {
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 10px 12px !important;
   }
   .cms-shell .pdf-sheet {
     border-radius: 10px !important;

@@ -357,12 +357,36 @@ class QuotationStageEvent(BaseModel):
     note: str = ""
 
 
+IMAGE_DATA_URL_RE = re.compile(
+    r"^data:image/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"
+)
+
+
+def validate_safe_image_or_data_url(value: str) -> str:
+    v = (value or "").strip()
+    if not v:
+        return ""
+    if v.lower().startswith("data:image/"):
+        if len(v) > 200_000:
+            raise ValueError("Product image is too large. Please pick a smaller image.")
+        if not IMAGE_DATA_URL_RE.match(v):
+            raise ValueError("Only JPEG, PNG, or WebP product images are supported.")
+        return v
+    return validate_safe_url(v, allow_empty=True)
+
+
 class QuotationLineItem(BaseModel):
     product: str = Field(min_length=1, max_length=140)
     size: str = Field(default="", max_length=80)
     quantity: float = Field(gt=0, le=1_000_000)
     rate: float = Field(ge=0, le=100_000_000)
     amount: float = Field(default=0, ge=0)
+    image_url: str = Field(default="", max_length=200_000)
+
+    @field_validator("image_url")
+    @classmethod
+    def check_image_url(cls, v: str) -> str:
+        return validate_safe_image_or_data_url(v)
 
 
 class QuotationCreateUpdate(BaseModel):
@@ -388,6 +412,7 @@ class QuotationCreateUpdate(BaseModel):
     term_advance: str = Field(default="50% advance before production begins.", max_length=240)
     term_delivery: str = Field(default="50% after production, before delivery.", max_length=240)
     notes: str = Field(default="", max_length=1000)
+    created_by_name: str = Field(default="", max_length=120)
 
     @field_validator("status")
     @classmethod
@@ -435,6 +460,7 @@ class QuotationOut(BaseModel):
     term_delivery: str
     notes: str
     created_by: str
+    created_by_name: str = ""
     created_at: str
     updated_at: str
 

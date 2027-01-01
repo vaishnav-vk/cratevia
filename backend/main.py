@@ -981,6 +981,7 @@ def _serialize_quotation(row: Quotation) -> dict:
         "term_delivery": row.term_delivery,
         "notes": row.notes,
         "created_by": row.created_by,
+        "created_by_name": row.created_by_name or "",
         "created_at": row.created_at,
         "updated_at": row.updated_at,
     }
@@ -1031,6 +1032,7 @@ def _normalize_items_and_total(items):
                 "quantity": qty,
                 "rate": rate,
                 "amount": amt,
+                "image_url": (item.image_url or "").strip(),
             }
         )
     return clean_items, round(total)
@@ -1108,6 +1110,7 @@ def admin_create_quotation(
         term_delivery=payload.term_delivery.strip() or "50% after production, before delivery.",
         notes=payload.notes.strip(),
         created_by=user.username,
+        created_by_name=payload.created_by_name.strip(),
         created_at=now_iso,
         updated_at=now_iso,
     )
@@ -1165,6 +1168,7 @@ def admin_update_quotation(
     row.term_advance = payload.term_advance.strip() or "50% advance before production begins."
     row.term_delivery = payload.term_delivery.strip() or "50% after production, before delivery."
     row.notes = payload.notes.strip()
+    row.created_by_name = payload.created_by_name.strip()
     if payload.status != prev_status:
         _append_stage_event(row, payload.status, user.username, "Updated from quotation editor")
     row.updated_at = utc_now_iso()

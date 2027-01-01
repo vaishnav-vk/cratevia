@@ -60,7 +60,7 @@
             </div>
             <h3>{{ q.client_name || 'Walk-in Client' }}</h3>
             <p class="qm-meta">
-              {{ q.items.length }} item(s) · Prepared {{ q.prepared_at }} · Created by <strong>{{ q.created_by }}</strong>{{ isMine(q.created_by) ? ' (You)' : '' }}
+              {{ q.items.length }} item(s) · Prepared {{ q.prepared_at }} · Created by <strong>{{ displayCreator(q) }}</strong>{{ isMine(q.created_by) ? ' (You)' : '' }}
               @if (q.actual_cost > 0 || q.extra_expenses > 0) {
                 · Profit: <strong>{{ formatInr(q.expected_profit) }}</strong>
               }
@@ -106,6 +106,9 @@
       <h1 class="display-heading">{{ editingId() === null ? 'New Quotation' : 'Edit ' + draft.bill_number }}</h1>
     </div>
     <div class="head-btns">
+      <button type="button" class="btn-outline-brand btn-sm" (click)="scrollToPreview()">
+        Preview PDF ↓
+      </button>
       <button type="button" class="btn-outline-brand btn-sm" (click)="saveQuotation()" [disabled]="saving()">
         {{ saving() ? 'Saving...' : 'Save Quotation' }}
       </button>
@@ -146,10 +149,15 @@
             <input class="field-input" [(ngModel)]="draft.prepared_at" />
           </div>
         </div>
-        <div class="qm-creator-strip">
-          <span class="eyebrow">{{ editingId() === null ? 'CREATING AS ADMIN' : 'CREATED BY ADMIN' }}</span>
-          <strong>{{ currentCreatorLabel() }}{{ isMine(currentCreatorLabel()) ? ' (You)' : '' }}</strong>
-          <small>Only this admin and the Super Admin can track its progress.</small>
+        <div class="field-group">
+          <label for="qm-created-by-name">Prepared / Created By Name (Optional — shown on PDF)</label>
+          <input
+            id="qm-created-by-name"
+            class="field-input"
+            [(ngModel)]="draft.created_by_name"
+            placeholder="e.g. Arjun (leave blank to hide on PDF)"
+          />
+          <small class="field-hint">Email is not required. Progress tracking remains linked to your signed-in account and the Super Admin.</small>
         </div>
       </section>
 
@@ -194,27 +202,42 @@
           </datalist>
           @for (item of draft.items; track $index; let i = $index) {
             <div class="line-row">
-              <div class="field-group span-prod">
-                <label>Product / Service</label>
-                <input class="field-input" list="cratevia-products-list" [(ngModel)]="item.product" placeholder="Pick or type product..." />
+              <div class="line-row-top">
+                <div class="item-photo-box">
+                  @if (item.image_url) {
+                    <img [src]="item.image_url" [alt]="item.product || 'Product'" class="item-photo-thumb" />
+                    <button type="button" class="item-photo-clear" (click)="clearItemImage(item)" aria-label="Remove product image">×</button>
+                  } @else {
+                    <label class="item-photo-add" title="Add optional product image">
+                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onItemImageSelected(item, $event)" />
+                      <span>+ Photo</span>
+                    </label>
+                  }
+                </div>
+                <div class="field-group line-prod-field">
+                  <label>Product / Service</label>
+                  <input class="field-input line-input" list="cratevia-products-list" [(ngModel)]="item.product" placeholder="Pick or type product name..." />
+                </div>
+                <button type="button" class="del-x" (click)="removeLineItem(i)" [disabled]="draft.items.length <= 1" aria-label="Remove item" title="Remove item">×</button>
               </div>
-              <div class="field-group">
-                <label>Size</label>
-                <input class="field-input" [(ngModel)]="item.size" placeholder="12 × 15 in" />
+              <div class="line-row-bottom">
+                <div class="field-group span-size">
+                  <label>Size</label>
+                  <input class="field-input line-input" [(ngModel)]="item.size" placeholder="e.g. 12 × 15 × 4 in" />
+                </div>
+                <div class="field-group">
+                  <label>Quantity</label>
+                  <input type="number" class="field-input line-input" min="1" [(ngModel)]="item.quantity" (ngModelChange)="recalcItem(item)" placeholder="500" />
+                </div>
+                <div class="field-group">
+                  <label>Rate / Pc (₹)</label>
+                  <input type="number" class="field-input line-input" min="0" step="any" [(ngModel)]="item.rate" (ngModelChange)="recalcItem(item)" placeholder="0" />
+                </div>
+                <div class="line-amt">
+                  <small>Amount</small>
+                  <strong>{{ formatInr((item.quantity || 0) * (item.rate || 0)) }}</strong>
+                </div>
               </div>
-              <div class="field-group">
-                <label>Qty</label>
-                <input type="number" class="field-input" min="1" [(ngModel)]="item.quantity" (ngModelChange)="recalcItem(item)" />
-              </div>
-              <div class="field-group">
-                <label>Rate / Pc (₹)</label>
-                <input type="number" class="field-input" min="0" [(ngModel)]="item.rate" (ngModelChange)="recalcItem(item)" />
-              </div>
-              <div class="line-amt">
-                <small>Amount</small>
-                <strong>{{ formatInr((item.quantity || 0) * (item.rate || 0)) }}</strong>
-              </div>
-              <button type="button" class="del-x" (click)="removeLineItem(i)" [disabled]="draft.items.length <= 1" aria-label="Remove item">×</button>
             </div>
           }
         </div>
@@ -288,7 +311,9 @@
               <span>Bill No.</span><strong>{{ draft.bill_number }}</strong>
               <span>Date</span><strong>{{ draft.quotation_date }}</strong>
               <span>Prepared</span><strong>{{ draft.prepared_at }}</strong>
-              <span>Created By</span><strong>{{ currentCreatorLabel() }}</strong>
+              @if (currentCreatorLabel) {
+                <span>Prepared By</span><strong>{{ currentCreatorLabel }}</strong>
+              }
             </div>
           </div>
         </header>
@@ -318,7 +343,14 @@
             @for (item of draft.items; track $index; let i = $index) {
               <tr>
                 <td>{{ i + 1 }}</td>
-                <td class="prod-cell">{{ item.product || '—' }}</td>
+                <td class="prod-cell">
+                  <div class="pdf-prod-wrap">
+                    @if (item.image_url) {
+                      <img [src]="item.image_url" [alt]="item.product || 'Product'" class="pdf-prod-img" />
+                    }
+                    <span>{{ item.product || '—' }}</span>
+                  </div>
+                </td>
                 <td>{{ item.size || 'Standard' }}</td>
                 <td class="num">{{ item.quantity }}</td>
                 <td class="num">{{ formatInr(item.rate) }}</td>

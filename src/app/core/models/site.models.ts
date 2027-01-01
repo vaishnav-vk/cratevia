@@ -269,6 +269,7 @@ export interface QuotationLineItem {
   quantity: number;
   rate: number;
   amount: number;
+  image_url?: string;
 }
 
 export interface QuotationRecord {
@@ -295,6 +296,7 @@ export interface QuotationRecord {
   term_delivery: string;
   notes: string;
   created_by: string;
+  created_by_name?: string;
   created_at: string;
   updated_at: string;
 }

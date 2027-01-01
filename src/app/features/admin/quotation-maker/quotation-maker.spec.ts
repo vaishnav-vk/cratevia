@@ -32,4 +32,16 @@ describe('QuotationMaker', () => {
     expect(comp.draft.term_advance.toLowerCase()).toContain('50%');
     expect(comp.draft.term_delivery.toLowerCase()).toContain('50%');
   });
+
+  it('should allow editable optional creator name and optional product image', () => {
+    const fixture = TestBed.createComponent(QuotationMaker);
+    const comp = fixture.componentInstance;
+    comp.draft.created_by_name = 'Arjun';
+    expect(comp.currentCreatorLabel).toBe('Arjun');
+    comp.draft.created_by_name = '';
+    expect(comp.currentCreatorLabel).toBe('');
+    comp.draft.items[0].image_url = 'data:image/jpeg;base64,/9j/4AAQ';
+    comp.clearItemImage(comp.draft.items[0]);
+    expect(comp.draft.items[0].image_url).toBe('');
+  });
 });

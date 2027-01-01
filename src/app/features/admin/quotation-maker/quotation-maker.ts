@@ -40,9 +40,23 @@ export class QuotationMaker implements OnInit {
 
   draft: QuotationPayload = this.emptyDraft('CRV-2026-0001');
 
-  readonly currentCreatorLabel = computed(() =>
-    this.editingCreatedBy() || this.auth.username() || 'Admin'
-  );
+  get currentCreatorLabel(): string {
+    return (this.draft.created_by_name ?? '').trim();
+  }
+
+  displayCreator(record: QuotationRecord): string {
+    return (record.created_by_name || '').trim() || this.friendlyNameFromLogin(record.created_by);
+  }
+
+  private friendlyNameFromLogin(login: string): string {
+    const raw = (login || '').trim();
+    if (!raw) return '';
+    const base = raw.includes('@') ? raw.split('@')[0] : raw;
+    return base
+      .replace(/[._-]+/g, ' ')
+      .replace(/\b\w/g, ch => ch.toUpperCase())
+      .trim();
+  }
 
   readonly canTrackCurrent = computed(() => {
     if (this.editingId() === null) return true;
@@ -156,6 +170,7 @@ export class QuotationMaker implements OnInit {
       term_advance: record.term_advance,
       term_delivery: record.term_delivery,
       notes: record.notes,
+      created_by_name: (record.created_by_name ?? '').trim(),
     };
     this.mode.set('editor');
   }
@@ -168,8 +183,76 @@ export class QuotationMaker implements OnInit {
   addLineItem(): void {
     this.draft.items = [
       ...this.draft.items,
-      { product: '', size: '', quantity: 100, rate: 0, amount: 0 },
+      { product: '', size: '', quantity: 100, rate: 0, amount: 0, image_url: '' },
     ];
+  }
+
+  async onItemImageSelected(item: QuotationLineItem, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.toast.show('Please choose a JPEG, PNG, or WebP image.', 'error');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      this.toast.show('Image is too large (max 8 MB).', 'error');
+      return;
+    }
+    try {
+      item.image_url = await this.compressImageToDataUrl(file);
+    } catch {
+      this.toast.show('Could not load image. Please try another file.', 'error');
+    }
+  }
+
+  clearItemImage(item: QuotationLineItem): void {
+    item.image_url = '';
+  }
+
+  private compressImageToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Decode failed'));
+        img.onload = () => {
+          const maxSide = 360;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Canvas unavailable'));
+            return;
+          }
+          // Warm cream background so transparent PNGs look crisp on the ivory PDF
+          ctx.fillStyle = '#fdfaf5';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = canvas.toDataURL('image/jpeg', 0.78);
+          if (out.length > 180_000) {
+            out = canvas.toDataURL('image/jpeg', 0.58);
+          }
+          if (out.length > 195_000) {
+            reject(new Error('Compressed image too large'));
+            return;
+          }
+          resolve(out);
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  scrollToPreview(): void {
+    document.getElementById('cratevia-quotation-pdf')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   removeLineItem(index: number): void {
@@ -319,12 +402,13 @@ export class QuotationMaker implements OnInit {
       client_phone: '',
       client_email: '',
       client_address: '',
-      items: [{ product: 'Custom Kraft Paper Bags', size: '10 × 12 × 4 in', quantity: 500, rate: 18, amount: 9000 }],
+      items: [{ product: 'Custom Kraft Paper Bags', size: '10 × 12 × 4 in', quantity: 500, rate: 18, amount: 9000, image_url: '' }],
       actual_cost: 0,
       extra_expenses: 0,
       term_advance: '50% advance before production begins.',
       term_delivery: '50% after production, before delivery.',
       notes: 'Prices are valid for 14 days from the quotation date. Artwork approval required before production.',
+      created_by_name: this.friendlyNameFromLogin(this.auth.username()),
     };
   }
 }
