@@ -974,6 +974,9 @@ def _serialize_quotation(row: Quotation) -> dict:
         "items": items,
         "stage_history": history,
         "grand_total": row.grand_total,
+        "discount_type": row.discount_type or "none",
+        "discount_value": float(row.discount_value or 0),
+        "discount_label": row.discount_label or "",
         "actual_cost": row.actual_cost or 0,
         "extra_expenses": row.extra_expenses or 0,
         "expected_profit": (row.grand_total or 0) - ((row.actual_cost or 0) + (row.extra_expenses or 0)),
@@ -1017,14 +1020,20 @@ def _compute_next_bill_number(db: Session) -> str:
     return f"{prefix}{max_seq + 1:04d}"
 
 
-def _normalize_items_and_total(items):
+def _normalize_items_and_total(items, discount_type: str = "none", discount_value: float = 0.0):
     clean_items = []
-    total = 0.0
+    subtotal = 0.0
     for item in items:
         qty = float(item.quantity)
         rate = float(item.rate)
         amt = round(qty * rate, 2)
-        total += amt
+        subtotal += amt
+        imgs = [u.strip() for u in (item.images or []) if u and u.strip()]
+        primary = (item.image_url or "").strip()
+        if not imgs and primary:
+            imgs = [primary]
+        elif imgs and not primary:
+            primary = imgs[0]
         clean_items.append(
             {
                 "product": item.product.strip(),
@@ -1032,10 +1041,20 @@ def _normalize_items_and_total(items):
                 "quantity": qty,
                 "rate": rate,
                 "amount": amt,
-                "image_url": (item.image_url or "").strip(),
+                "image_url": primary,
+                "images": imgs[:8],
             }
         )
-    return clean_items, round(total)
+    dtype = (discount_type or "none").strip().lower()
+    dval = max(0.0, float(discount_value or 0.0))
+    if dtype == "percent":
+        disc_amt = round(subtotal * min(100.0, dval) / 100.0)
+    elif dtype == "flat":
+        disc_amt = round(min(subtotal, dval))
+    else:
+        disc_amt = 0
+    grand_total = max(0, round(subtotal) - disc_amt)
+    return clean_items, grand_total
 
 
 def _can_track_quotation(user: AdminUser, row: Quotation) -> bool:
@@ -1077,7 +1096,9 @@ def admin_create_quotation(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Bill number '{bill_no}' already exists.",
         )
-    clean_items, grand_total = _normalize_items_and_total(payload.items)
+    clean_items, grand_total = _normalize_items_and_total(
+        payload.items, payload.discount_type, payload.discount_value
+    )
     now_iso = utc_now_iso()
     row = Quotation(
         bill_number=bill_no,
@@ -1104,6 +1125,9 @@ def admin_create_quotation(
             ]
         ),
         grand_total=grand_total,
+        discount_type=(payload.discount_type or "none").strip().lower(),
+        discount_value=float(payload.discount_value or 0),
+        discount_label=(payload.discount_label or "").strip(),
         actual_cost=int(payload.actual_cost or 0),
         extra_expenses=int(payload.extra_expenses or 0),
         term_advance=payload.term_advance.strip() or "50% advance before production begins.",
@@ -1142,7 +1166,9 @@ def admin_update_quotation(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Bill number '{bill_no}' already exists.",
         )
-    clean_items, grand_total = _normalize_items_and_total(payload.items)
+    clean_items, grand_total = _normalize_items_and_total(
+        payload.items, payload.discount_type, payload.discount_value
+    )
     prev_status = row.status
     if payload.status != prev_status and not _can_track_quotation(user, row):
         raise HTTPException(
@@ -1163,6 +1189,9 @@ def admin_update_quotation(
     row.client_address = payload.client_address.strip()
     row.items_json = json.dumps(clean_items)
     row.grand_total = grand_total
+    row.discount_type = (payload.discount_type or "none").strip().lower()
+    row.discount_value = float(payload.discount_value or 0)
+    row.discount_label = (payload.discount_label or "").strip()
     row.actual_cost = int(payload.actual_cost or 0)
     row.extra_expenses = int(payload.extra_expenses or 0)
     row.term_advance = payload.term_advance.strip() or "50% advance before production begins."

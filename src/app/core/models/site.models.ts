@@ -270,7 +270,10 @@ export interface QuotationLineItem {
   rate: number;
   amount: number;
   image_url?: string;
+  images?: string[];
 }
+
+export type QuotationDiscountType = 'none' | 'flat' | 'percent';
 
 export interface QuotationRecord {
   id: number;
@@ -289,6 +292,9 @@ export interface QuotationRecord {
   items: QuotationLineItem[];
   stage_history: QuotationStageEvent[];
   grand_total: number;
+  discount_type?: QuotationDiscountType;
+  discount_value?: number;
+  discount_label?: string;
   actual_cost: number;
   extra_expenses: number;
   expected_profit: number;

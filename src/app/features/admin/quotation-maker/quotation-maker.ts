@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  QuotationDiscountType,
   QuotationLineItem,
   QuotationPayload,
   QuotationRecord,
@@ -164,7 +165,17 @@ export class QuotationMaker implements OnInit {
       client_phone: record.client_phone,
       client_email: record.client_email,
       client_address: record.client_address,
-      items: record.items.map(i => ({ ...i })),
+      items: record.items.map(i => {
+        const imgs = Array.isArray(i.images) && i.images.length > 0
+          ? [...i.images]
+          : i.image_url
+            ? [i.image_url]
+            : [];
+        return { ...i, images: imgs, image_url: imgs[0] || '' };
+      }),
+      discount_type: (record.discount_type as QuotationDiscountType) ?? 'none',
+      discount_value: Number(record.discount_value ?? 0),
+      discount_label: record.discount_label ?? '',
       actual_cost: record.actual_cost ?? 0,
       extra_expenses: record.extra_expenses ?? 0,
       term_advance: record.term_advance,
@@ -183,31 +194,63 @@ export class QuotationMaker implements OnInit {
   addLineItem(): void {
     this.draft.items = [
       ...this.draft.items,
-      { product: '', size: '', quantity: 100, rate: 0, amount: 0, image_url: '' },
+      { product: '', size: '', quantity: 100, rate: 0, amount: 0, image_url: '', images: [] },
     ];
   }
 
-  async onItemImageSelected(item: QuotationLineItem, event: Event): Promise<void> {
+  itemImages(item: QuotationLineItem): string[] {
+    if (Array.isArray(item.images) && item.images.length > 0) return item.images;
+    return item.image_url ? [item.image_url] : [];
+  }
+
+  async onItemImagesSelected(item: QuotationLineItem, event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = Array.from(input.files ?? []);
     input.value = '';
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      this.toast.show('Please choose a JPEG, PNG, or WebP image.', 'error');
+    if (!files.length) return;
+    const current = [...this.itemImages(item)];
+    const maxImages = 8;
+    const remaining = maxImages - current.length;
+    if (remaining <= 0) {
+      this.toast.show(`Maximum ${maxImages} images per product item.`, 'error');
       return;
     }
-    if (file.size > 8 * 1024 * 1024) {
-      this.toast.show('Image is too large (max 8 MB).', 'error');
-      return;
+    const batch = files.slice(0, remaining);
+    if (files.length > remaining) {
+      this.toast.show(`Only adding first ${remaining} image(s) (max ${maxImages} per item).`, 'info');
     }
-    try {
-      item.image_url = await this.compressImageToDataUrl(file);
-    } catch {
-      this.toast.show('Could not load image. Please try another file.', 'error');
+    let added = 0;
+    for (const file of batch) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        this.toast.show(`${file.name}: choose JPEG, PNG, or WebP.`, 'error');
+        continue;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        this.toast.show(`${file.name}: too large (max 8 MB).`, 'error');
+        continue;
+      }
+      try {
+        const dataUrl = await this.compressImageToDataUrl(file);
+        current.push(dataUrl);
+        added++;
+      } catch {
+        this.toast.show(`Could not process ${file.name}.`, 'error');
+      }
+    }
+    if (added > 0) {
+      item.images = current;
+      item.image_url = current[0] || '';
     }
   }
 
+  removeItemImageAt(item: QuotationLineItem, imgIndex: number): void {
+    const next = this.itemImages(item).filter((_, idx) => idx !== imgIndex);
+    item.images = next;
+    item.image_url = next[0] || '';
+  }
+
   clearItemImage(item: QuotationLineItem): void {
+    item.images = [];
     item.image_url = '';
   }
 
@@ -219,7 +262,7 @@ export class QuotationMaker implements OnInit {
         const img = new Image();
         img.onerror = () => reject(new Error('Decode failed'));
         img.onload = () => {
-          const maxSide = 360;
+          const maxSide = 320;
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           const w = Math.max(1, Math.round(img.width * scale));
           const h = Math.max(1, Math.round(img.height * scale));
@@ -235,9 +278,9 @@ export class QuotationMaker implements OnInit {
           ctx.fillStyle = '#fdfaf5';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          let out = canvas.toDataURL('image/jpeg', 0.78);
-          if (out.length > 180_000) {
-            out = canvas.toDataURL('image/jpeg', 0.58);
+          let out = canvas.toDataURL('image/jpeg', 0.72);
+          if (out.length > 120_000) {
+            out = canvas.toDataURL('image/jpeg', 0.55);
           }
           if (out.length > 195_000) {
             reject(new Error('Compressed image too large'));
@@ -266,10 +309,41 @@ export class QuotationMaker implements OnInit {
     item.amount = Math.round(qty * rate * 100) / 100;
   }
 
-  get grandTotal(): number {
+  get subtotal(): number {
     return Math.round(
       this.draft.items.reduce((sum, i) => sum + (Number(i.quantity) || 0) * (Number(i.rate) || 0), 0)
     );
+  }
+
+  get discountAmount(): number {
+    const t = this.draft.discount_type ?? 'none';
+    const v = Math.max(0, Number(this.draft.discount_value) || 0);
+    if (t === 'percent') {
+      return Math.round(this.subtotal * Math.min(100, v) / 100);
+    }
+    if (t === 'flat') {
+      return Math.round(Math.min(this.subtotal, v));
+    }
+    return 0;
+  }
+
+  get discountPdfLabel(): string {
+    const custom = (this.draft.discount_label ?? '').trim();
+    const t = this.draft.discount_type ?? 'none';
+    const v = Number(this.draft.discount_value) || 0;
+    if (custom) return t === 'percent' ? `${custom} (${v}%)` : custom;
+    return t === 'percent' ? `Discount (${v}%)` : 'Discount';
+  }
+
+  setDiscountType(t: QuotationDiscountType): void {
+    this.draft.discount_type = t;
+    if (t === 'none') {
+      this.draft.discount_value = 0;
+    }
+  }
+
+  get grandTotal(): number {
+    return Math.max(0, this.subtotal - this.discountAmount);
   }
 
   get halfAdvance(): number {
@@ -308,12 +382,20 @@ export class QuotationMaker implements OnInit {
     }
     const payload: QuotationPayload = {
       ...this.draft,
-      items: validItems.map(i => ({
-        ...i,
-        quantity: Number(i.quantity) || 1,
-        rate: Number(i.rate) || 0,
-        amount: Math.round((Number(i.quantity) || 1) * (Number(i.rate) || 0) * 100) / 100,
-      })),
+      discount_type: this.draft.discount_type ?? 'none',
+      discount_value: Number(this.draft.discount_value) || 0,
+      discount_label: (this.draft.discount_label ?? '').trim(),
+      items: validItems.map(i => {
+        const imgs = this.itemImages(i);
+        return {
+          ...i,
+          quantity: Number(i.quantity) || 1,
+          rate: Number(i.rate) || 0,
+          amount: Math.round((Number(i.quantity) || 1) * (Number(i.rate) || 0) * 100) / 100,
+          images: imgs,
+          image_url: imgs[0] || '',
+        };
+      }),
     };
 
     this.saving.set(true);
@@ -402,7 +484,10 @@ export class QuotationMaker implements OnInit {
       client_phone: '',
       client_email: '',
       client_address: '',
-      items: [{ product: 'Custom Kraft Paper Bags', size: '10 × 12 × 4 in', quantity: 500, rate: 18, amount: 9000, image_url: '' }],
+      items: [{ product: 'Custom Kraft Paper Bags', size: '10 × 12 × 4 in', quantity: 500, rate: 18, amount: 9000, image_url: '', images: [] }],
+      discount_type: 'none',
+      discount_value: 0,
+      discount_label: '',
       actual_cost: 0,
       extra_expenses: 0,
       term_advance: '50% advance before production begins.',

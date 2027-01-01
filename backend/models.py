@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, Float, ForeignKey, Integer, String, Text
 from database import Base
 
 
@@ -203,6 +203,9 @@ class Quotation(Base):
     items_json = Column(Text, nullable=False, default="[]")
     stage_history_json = Column(Text, nullable=False, default="[]")
     grand_total = Column(Integer, nullable=False, default=0)
+    discount_type = Column(String(16), nullable=False, default="none")
+    discount_value = Column(Float, nullable=False, default=0.0)
+    discount_label = Column(String(100), nullable=False, default="")
     actual_cost = Column(Integer, nullable=False, default=0)
     extra_expenses = Column(Integer, nullable=False, default=0)
 

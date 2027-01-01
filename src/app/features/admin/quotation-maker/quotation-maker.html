@@ -203,22 +203,26 @@
           @for (item of draft.items; track $index; let i = $index) {
             <div class="line-row">
               <div class="line-row-top">
-                <div class="item-photo-box">
-                  @if (item.image_url) {
-                    <img [src]="item.image_url" [alt]="item.product || 'Product'" class="item-photo-thumb" />
-                    <button type="button" class="item-photo-clear" (click)="clearItemImage(item)" aria-label="Remove product image">×</button>
-                  } @else {
-                    <label class="item-photo-add" title="Add optional product image">
-                      <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onItemImageSelected(item, $event)" />
-                      <span>+ Photo</span>
-                    </label>
-                  }
-                </div>
                 <div class="field-group line-prod-field">
                   <label>Product / Service</label>
                   <input class="field-input line-input" list="cratevia-products-list" [(ngModel)]="item.product" placeholder="Pick or type product name..." />
                 </div>
                 <button type="button" class="del-x" (click)="removeLineItem(i)" [disabled]="draft.items.length <= 1" aria-label="Remove item" title="Remove item">×</button>
+              </div>
+              <div class="item-gallery-row">
+                @for (imgUrl of itemImages(item); track $index; let imgIdx = $index) {
+                  <div class="item-photo-box">
+                    <img [src]="imgUrl" [alt]="item.product || 'Product'" class="item-photo-thumb" />
+                    <button type="button" class="item-photo-clear" (click)="removeItemImageAt(item, imgIdx)" aria-label="Remove image">×</button>
+                  </div>
+                }
+                @if (itemImages(item).length < 8) {
+                  <label class="item-photo-add-chip" title="Add one or more product images">
+                    <input type="file" multiple accept="image/jpeg,image/png,image/webp" hidden (change)="onItemImagesSelected(item, $event)" />
+                    <span>+ {{ itemImages(item).length === 0 ? 'Add Photos' : 'Add More' }}</span>
+                  </label>
+                }
+                <small class="field-hint">Optional · up to 8 images</small>
               </div>
               <div class="line-row-bottom">
                 <div class="field-group span-size">
@@ -241,6 +245,46 @@
             </div>
           }
         </div>
+      </section>
+
+      <section class="ed-card surface-card">
+        <h2 class="display-heading">Discount (Optional)</h2>
+        <div class="disc-type-row" role="group" aria-label="Discount type">
+          <button type="button" class="qm-pill" [class.active]="(draft.discount_type || 'none') === 'none'" (click)="setDiscountType('none')">No Discount</button>
+          <button type="button" class="qm-pill" [class.active]="draft.discount_type === 'flat'" (click)="setDiscountType('flat')">₹ Flat Amount</button>
+          <button type="button" class="qm-pill" [class.active]="draft.discount_type === 'percent'" (click)="setDiscountType('percent')">% Percentage</button>
+        </div>
+        @if (draft.discount_type === 'flat' || draft.discount_type === 'percent') {
+          <div class="two-col">
+            <div class="field-group">
+              <label for="qm-disc-val">{{ draft.discount_type === 'percent' ? 'Discount (%)' : 'Discount Amount (₹)' }}</label>
+              <input
+                id="qm-disc-val"
+                type="number"
+                min="0"
+                [max]="draft.discount_type === 'percent' ? 100 : subtotal"
+                step="any"
+                class="field-input line-input"
+                [(ngModel)]="draft.discount_value"
+                placeholder="0"
+              />
+            </div>
+            <div class="field-group">
+              <label for="qm-disc-lbl">Discount Label (Optional)</label>
+              <input
+                id="qm-disc-lbl"
+                class="field-input line-input"
+                [(ngModel)]="draft.discount_label"
+                placeholder="e.g. Bulk Order Discount"
+              />
+            </div>
+          </div>
+          <div class="disc-summary-strip">
+            <span>Subtotal: <strong>{{ formatInr(subtotal) }}</strong></span>
+            <span class="disc-off">− {{ formatInr(discountAmount) }}</span>
+            <span>Final Total: <strong>{{ formatInr(grandTotal) }}</strong></span>
+          </div>
+        }
       </section>
 
       <section class="ed-card surface-card">
@@ -344,11 +388,15 @@
               <tr>
                 <td>{{ i + 1 }}</td>
                 <td class="prod-cell">
-                  <div class="pdf-prod-wrap">
-                    @if (item.image_url) {
-                      <img [src]="item.image_url" [alt]="item.product || 'Product'" class="pdf-prod-img" />
-                    }
+                  <div class="pdf-prod-stack">
                     <span>{{ item.product || '—' }}</span>
+                    @if (itemImages(item).length > 0) {
+                      <div class="pdf-prod-gallery">
+                        @for (imgUrl of itemImages(item); track $index) {
+                          <img [src]="imgUrl" [alt]="item.product || 'Product'" class="pdf-prod-img" />
+                        }
+                      </div>
+                    }
                   </div>
                 </td>
                 <td>{{ item.size || 'Standard' }}</td>
@@ -373,6 +421,10 @@
           </div>
 
           <div class="pdf-total-box">
+            @if (discountAmount > 0) {
+              <div class="tot-row"><span>Subtotal</span><span>{{ formatInr(subtotal) }}</span></div>
+              <div class="tot-row tot-disc"><span>{{ discountPdfLabel }}</span><span>− {{ formatInr(discountAmount) }}</span></div>
+            }
             <div class="tot-row"><span>50% Advance</span><span>{{ formatInr(halfAdvance) }}</span></div>
             <div class="tot-row"><span>50% Before Delivery</span><span>{{ formatInr(halfDelivery) }}</span></div>
             <div class="tot-grand">

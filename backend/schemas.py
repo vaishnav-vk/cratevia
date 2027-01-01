@@ -382,11 +382,25 @@ class QuotationLineItem(BaseModel):
     rate: float = Field(ge=0, le=100_000_000)
     amount: float = Field(default=0, ge=0)
     image_url: str = Field(default="", max_length=200_000)
+    images: List[str] = Field(default_factory=list, max_length=8)
 
     @field_validator("image_url")
     @classmethod
     def check_image_url(cls, v: str) -> str:
         return validate_safe_image_or_data_url(v)
+
+    @field_validator("images")
+    @classmethod
+    def check_images(cls, values: List[str]) -> List[str]:
+        cleaned: List[str] = []
+        for val in values[:8]:
+            safe = validate_safe_image_or_data_url(val)
+            if safe:
+                cleaned.append(safe)
+        return cleaned
+
+
+ALLOWED_DISCOUNT_TYPES = {"none", "flat", "percent"}
 
 
 class QuotationCreateUpdate(BaseModel):
@@ -406,6 +420,9 @@ class QuotationCreateUpdate(BaseModel):
     client_address: str = Field(default="", max_length=250)
 
     items: List[QuotationLineItem] = Field(min_length=1, max_length=50)
+    discount_type: str = Field(default="none", max_length=16)
+    discount_value: float = Field(default=0, ge=0, le=100_000_000)
+    discount_label: str = Field(default="", max_length=100)
     actual_cost: int = Field(default=0, ge=0, le=100_000_000)
     extra_expenses: int = Field(default=0, ge=0, le=100_000_000)
 
@@ -413,6 +430,14 @@ class QuotationCreateUpdate(BaseModel):
     term_delivery: str = Field(default="50% after production, before delivery.", max_length=240)
     notes: str = Field(default="", max_length=1000)
     created_by_name: str = Field(default="", max_length=120)
+
+    @field_validator("discount_type")
+    @classmethod
+    def check_discount_type(cls, v: str) -> str:
+        d = (v or "none").strip().lower()
+        if d not in ALLOWED_DISCOUNT_TYPES:
+            raise ValueError("Discount type must be none, flat, or percent.")
+        return d
 
     @field_validator("status")
     @classmethod
@@ -453,6 +478,9 @@ class QuotationOut(BaseModel):
     items: List[QuotationLineItem]
     stage_history: List[QuotationStageEvent] = Field(default_factory=list)
     grand_total: int
+    discount_type: str = "none"
+    discount_value: float = 0
+    discount_label: str = ""
     actual_cost: int = 0
     extra_expenses: int = 0
     expected_profit: int = 0

@@ -83,3 +83,15 @@ def ensure_legacy_migrations():
             conn.execute(
                 text("ALTER TABLE quotations ADD COLUMN created_by_name VARCHAR(120) DEFAULT '' NOT NULL")
             )
+        if quote_cols and "discount_type" not in quote_cols:
+            conn.execute(
+                text("ALTER TABLE quotations ADD COLUMN discount_type VARCHAR(16) DEFAULT 'none' NOT NULL")
+            )
+        if quote_cols and "discount_value" not in quote_cols:
+            conn.execute(
+                text("ALTER TABLE quotations ADD COLUMN discount_value REAL DEFAULT 0 NOT NULL")
+            )
+        if quote_cols and "discount_label" not in quote_cols:
+            conn.execute(
+                text("ALTER TABLE quotations ADD COLUMN discount_label VARCHAR(100) DEFAULT '' NOT NULL")
+            )
