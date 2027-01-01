@@ -30,6 +30,9 @@ export class QuotationMaker implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly mode = signal<'list' | 'editor'>('list');
+  readonly editorView = signal<'split' | 'edit' | 'preview'>(
+    typeof window !== 'undefined' && window.innerWidth < 1120 ? 'edit' : 'split'
+  );
   readonly quotations = signal<QuotationRecord[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
@@ -295,6 +298,13 @@ export class QuotationMaker implements OnInit {
   }
 
   scrollToPreview(): void {
+    if (this.editorView() === 'edit') {
+      this.editorView.set('preview');
+      setTimeout(() => {
+        document.getElementById('cratevia-quotation-pdf')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+      return;
+    }
     document.getElementById('cratevia-quotation-pdf')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

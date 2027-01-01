@@ -106,9 +106,11 @@
       <h1 class="display-heading">{{ editingId() === null ? 'New Quotation' : 'Edit ' + draft.bill_number }}</h1>
     </div>
     <div class="head-btns">
-      <button type="button" class="btn-outline-brand btn-sm" (click)="scrollToPreview()">
-        Preview PDF ↓
-      </button>
+      <div class="qm-view-tabs" role="tablist" aria-label="Editor layout view">
+        <button type="button" class="qm-view-btn" [class.active]="editorView() === 'edit'" (click)="editorView.set('edit')">Edit</button>
+        <button type="button" class="qm-view-btn qm-split-only" [class.active]="editorView() === 'split'" (click)="editorView.set('split')">Split</button>
+        <button type="button" class="qm-view-btn" [class.active]="editorView() === 'preview'" (click)="editorView.set('preview')">Preview</button>
+      </div>
       <button type="button" class="btn-outline-brand btn-sm" (click)="saveQuotation()" [disabled]="saving()">
         {{ saving() ? 'Saving...' : 'Save Quotation' }}
       </button>
@@ -118,7 +120,7 @@
     </div>
   </header>
 
-  <div class="qm-workspace">
+  <div class="qm-workspace" [class.view-split]="editorView() === 'split'" [class.view-edit]="editorView() === 'edit'" [class.view-preview]="editorView() === 'preview'">
     <!-- LEFT: EDITABLE BUILDER (hidden when printing) -->
     <div class="qm-editor no-print">
       <section class="ed-card surface-card">
@@ -334,6 +336,10 @@
 
     <!-- RIGHT: LIVE LUXURY BRANDED A4 QUOTATION SHEET (EXACT PDF OUTPUT!) -->
     <div class="qm-preview-wrap">
+      <div class="qm-preview-label no-print">
+        <span class="eyebrow">LIVE A4 QUOTATION PREVIEW</span>
+        <small>Updates automatically as you type</small>
+      </div>
       <article class="pdf-sheet" id="cratevia-quotation-pdf">
         <div class="pdf-accent-bar"></div>
 
